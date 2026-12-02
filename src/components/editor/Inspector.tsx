@@ -96,7 +96,7 @@ export const StylesTray = memo(function StylesTray() {
           </button>
         </span>
       </div>
-      <div className="presets" onKeyDown={onKey} onPointerLeave={() => app.clearPreview()}>
+      <div className="presets" onKeyDown={onKey}>
         {row.map((id, i) => {
           const p = getStylePreset(id);
           const c = custom.find((x) => x.id === id);
@@ -111,7 +111,6 @@ export const StylesTray = memo(function StylesTray() {
               aria-pressed={current === id}
               aria-label={`${name} style (${i + 1})`}
               title={name}
-              onPointerEnter={(e) => e.pointerType === "mouse" && app.previewStyle(id)}
               onClick={() => {
                 app.applyStyle(id);
                 app.announce(`Style: ${name}`);
@@ -198,7 +197,6 @@ function Swatch({
   onClick,
   palette,
   small,
-  grain,
 }: {
   fill: BackgroundFill;
   label: string;
@@ -206,27 +204,9 @@ function Swatch({
   onClick: () => void;
   palette?: Parameters<typeof fillToCss>[1];
   small?: boolean;
-  grain?: number;
 }) {
-  const app = useApp();
   return (
     <button
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse" || on) return;
-        app.previewScene(
-          (s) => ({
-            ...s,
-            background: {
-              ...s.background,
-              fill,
-              grain:
-                grain === undefined ? s.background.grain : { ...s.background.grain, amount: grain },
-            },
-          }),
-          label,
-        );
-      }}
-      onPointerLeave={() => app.clearPreview()}
       type="button"
       className={`sw${on ? " on" : ""}${small ? " sm" : ""}${fill.kind === "none" ? " transparent" : ""}`}
       style={fill.kind === "none" ? undefined : { background: fillToCss(fill, palette ?? null) }}
@@ -483,7 +463,6 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
                   : b.label
               }
               on={sameFill(b.fill, fill)}
-              grain={b.grain.amount}
               onClick={() => pickPreset(b)}
             />
           ))}
@@ -1242,14 +1221,6 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
             className={`tile labelled${frame.id === f.id ? " on" : ""}`}
             aria-label={f.label}
             title={f.label}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "mouse" || frame.id === f.id) return;
-              app.previewScene(
-                (s) => ({ ...s, card: { ...s.card, frame: { ...s.card.frame, id: f.id } } }),
-                f.label,
-              );
-            }}
-            onPointerLeave={() => app.clearPreview()}
             onClick={() => app.set(["card", "frame", "id"], f.id)}
           >
             <Icon name={f.icon} />

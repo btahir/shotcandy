@@ -431,6 +431,25 @@
     .header .copy-btn .kbd {
       display: none;
     }
+    /* Too narrow to centre the size chip over the canvas without it riding
+       over the mode switch: it sits in the row instead. */
+    .header .centre {
+      position: static;
+      transform: none;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 959px) {
+    .header .split .btn-primary .tag,
+    .header .centre .chip :is(.mono, .meta-txt) {
+      display: none;
+    }
+  }
+  /* On small canvases the dock moves left so it never covers the zoom control. */
+  @media (min-width: 768px) and (max-width: 879px) {
+    .stage .dock {
+      left: var(--sc-space-4);
+      transform: none;
+    }
   }
 
   /* ---------- Stage ---------- */
@@ -1229,9 +1248,18 @@
   .toggle-row > label,
   .toggle-row > .label {
     flex: 1;
+    min-width: 0;
     font-weight: 600;
     font-size: 13px;
     color: var(--sc-ink-2);
+  }
+  .toggle-row .label small {
+    display: block;
+    margin-top: 1px;
+    font-size: 11.5px;
+    line-height: 15px;
+    font-weight: var(--sc-weight-medium);
+    color: var(--sc-ink-3);
   }
   .switch {
     width: 36px;

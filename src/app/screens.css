@@ -7,9 +7,6 @@
   .screens-knobs {
     margin-top: 12px;
   }
-  .screens-row .tile-label {
-    letter-spacing: -0.02em;
-  }
   .screens-count .seg {
     grid-column: 2 / -1;
   }

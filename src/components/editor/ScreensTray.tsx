@@ -14,7 +14,6 @@ import {
   LAYOUTS,
   activeLayout,
   isVideoScene,
-  setLayout,
 } from "@/engine";
 import { Segmented, focusNextFrame } from "../ui/controls";
 import { Slider } from "../ui/Slider";
@@ -253,7 +252,6 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
         role="radiogroup"
         aria-label="Screens layout"
         onKeyDown={onKey}
-        onPointerLeave={() => app.clearPreview()}
       >
         {LAYOUTS.map((l) => {
           const on = l.id === current;
@@ -268,10 +266,6 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
               tabIndex={on ? 0 : -1}
               title={`${l.label}: ${l.description}`}
               className={`tile labelled${on ? " on" : ""}`}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== "mouse" || on) return;
-                app.previewScene((s) => setLayout(s, l.id), l.label);
-              }}
               onClick={() => app.screens.setLayout(l.id)}
             >
               <LayoutIcon id={l.id} />

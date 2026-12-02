@@ -65,11 +65,16 @@
     min-height: 0;
   }
 
-  /* ---------- Preset tiles: single-line names, a check on the chosen one ---------- */
+  /* ---------- Preset tiles: names wrap to two lines, never clipped mid-word ---------- */
   .preset .name {
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    min-height: 28px;
+    padding: 0 2px;
   }
   .sel-check {
     position: absolute;
@@ -86,35 +91,35 @@
     animation: sc-pop-in var(--sc-dur-fast) var(--sc-ease-pop);
   }
 
-  /* ---------- Frame tiles with labels (P2-16) ---------- */
+  /* ---------- Frame tiles with labels (P2-16) ----------
+     Seven labelled tiles never fit one row of the inspector at a readable
+     size, so labelled rows wrap to four columns with full-size labels. */
+  .frames:has(.tile.labelled) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
   .tile.labelled {
     aspect-ratio: auto;
-    height: 58px;
+    min-height: 56px;
+    padding: 6px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
   }
   .tile .tile-label {
-    font-size: 10.5px;
-    line-height: 12px;
+    font-size: 11.5px;
+    line-height: 14px;
     font-weight: var(--sc-weight-semibold);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .tile.labelled svg {
     width: 24px;
     height: 20px;
-  }
-  /* The compact inspector (300 px) leaves ~37 px per tile: long labels
-     ("Cascade", "Browser") get a size that keeps clear of the edges. */
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .frames:has(.tile.labelled) {
-      gap: 3px;
-    }
-    .tile .tile-label {
-      font-size: 9px;
-      letter-spacing: -0.02em;
-    }
   }
   .theme-seg button {
     gap: 5px;
@@ -223,7 +228,6 @@
     font-weight: var(--sc-weight-medium);
     color: var(--sc-ink-3);
   }
-  .export-panel .toggle-row .label small,
   .position .side-note {
     display: block;
     font-size: 11.5px;
@@ -561,20 +565,6 @@
     width: 26px;
     height: 26px;
   }
-  .preview-pill {
-    position: absolute;
-    top: 14px;
-    left: 18px;
-    z-index: 9;
-    padding: 5px 11px;
-    border-radius: var(--sc-radius-pill);
-    background: var(--sc-ink);
-    color: var(--sc-on-ink);
-    font-size: 12px;
-    font-weight: var(--sc-weight-bold);
-    pointer-events: none;
-    animation: sc-fade-in var(--sc-dur-fast) var(--sc-ease-out);
-  }
   .code-lines {
     position: absolute;
     z-index: 5;
@@ -745,13 +735,6 @@
   /* Caption card: controls in the Layout tray, and on-stage editing. */
   .caption-controls {
     margin-top: 6px;
-  }
-  .caption-controls .toggle-row .label small {
-    display: block;
-    font-size: 11.5px;
-    line-height: 15px;
-    font-weight: var(--sc-weight-medium);
-    color: var(--sc-ink-3);
   }
   .caption-fields {
     display: grid;

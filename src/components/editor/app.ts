@@ -447,12 +447,6 @@ export class EditorApp {
   });
   /** Live preview of a screen recording (the export decodes frames itself). */
   readonly video = new VideoPreview(() => this.playback.set((s) => ({ frame: s.frame + 1 })));
-  /** Hover-to-preview: a scene shown on the stage instead of the real one (never in history). */
-  readonly preview: Store<{ scene: Scene | null; label: string | null }> = createStore<{
-    scene: Scene | null;
-    label: string | null;
-  }>({ scene: null, label: null });
-  private previewTimer: ReturnType<typeof setTimeout> | null = null;
   /** App Store set slides and options (App Store mode). */
   readonly sets: SetController;
   /** Batches: import, sidebar, memory, persistence and "Export all". */
@@ -591,10 +585,6 @@ export class EditorApp {
       if (this.pending) queueMicrotask(() => this.applyPending());
     });
     this.store.subscribe(() => this.scheduleHighlight());
-    // A hover preview is built from the scene at hover time; any edit ends it.
-    this.store.subscribe(() => {
-      if (this.preview.get().scene) this.clearPreview(true);
-    });
     const idle = (cb: () => void) =>
       (
         window as unknown as { requestIdleCallback?: (c: () => void, o?: object) => void }
@@ -1228,9 +1218,8 @@ export class EditorApp {
     if (!isBatch(this.store.getState().doc)) this.onSceneChange();
   }
 
-  /** Another image came on stage: fit it, cross-fade, leave any hover preview. */
+  /** Another image came on stage: fit it, cross-fade. */
   onBatchSelect(): void {
-    this.clearPreview(true);
     this.ui.set((s) => ({
       zoom: null,
       pan: { x: 0, y: 0 },
@@ -1379,7 +1368,6 @@ export class EditorApp {
     const patch: StylePatch | undefined = builtin?.patch ?? custom?.patch;
     if (!patch) return;
     this.userPickedStyle = true;
-    this.clearPreview(true);
     this.store.update((s) => applyStylePatch(s, patch, id), {
       ...(opts.history === false ? { transient: true } : {}),
     });
@@ -1417,7 +1405,6 @@ export class EditorApp {
    */
   shuffle(): void {
     if (this.ui.get().mode !== "screenshot") return this.surprise();
-    this.clearPreview(true);
     const c = this.scene.content;
     const palette =
       c.kind === "image" && c.assetId ? (this.library.get(c.assetId)?.palette ?? null) : null;
@@ -1453,43 +1440,6 @@ export class EditorApp {
         prose: true,
         action: { label: "Undo", run: () => this.store.undo() },
       });
-  }
-
-  // ----------------------------------------------------------------- preview
-  /** Show a scene on the stage without committing it (hover to preview). */
-  previewScene(make: (s: Scene) => Scene, label: string): void {
-    if (this.previewTimer) clearTimeout(this.previewTimer);
-    if (!this.ui.get().hasContent || this.playback.get().playing) return;
-    this.previewTimer = setTimeout(() => {
-      this.previewTimer = null;
-      const next = make(this.scene);
-      this.ensureBuiltins(next);
-      this.preview.set({ scene: next, label });
-    }, 90);
-  }
-
-  /** Back to the real scene (after a short grace so moving between tiles doesn't flash). */
-  clearPreview(now = false): void {
-    if (this.previewTimer) clearTimeout(this.previewTimer);
-    this.previewTimer = null;
-    if (!this.preview.get().scene) return;
-    if (now) {
-      this.preview.set({ scene: null, label: null });
-      return;
-    }
-    this.previewTimer = setTimeout(() => {
-      this.previewTimer = null;
-      this.preview.set({ scene: null, label: null });
-    }, 60);
-  }
-
-  /** Preview a style from its tile. */
-  previewStyle(id: string): void {
-    const builtin = getStylePreset(id);
-    const custom = this.ui.get().customPresets.find((p) => p.id === id);
-    const patch = builtin?.patch ?? custom?.patch;
-    if (!patch || id === this.scene.meta.stylePresetId) return this.clearPreview();
-    this.previewScene((s) => applyStylePatch(s, patch, id), builtin?.name ?? custom?.name ?? id);
   }
 
   contentSize(): { width: number; height: number } | null {

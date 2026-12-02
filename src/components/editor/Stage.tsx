@@ -33,11 +33,7 @@ const MAX_PREVIEW_AREA = 36_000_000;
 
 export function Stage({ narrow = false }: { narrow?: boolean }) {
   const app = useApp();
-  const realScene = useScene((s) => s.scene);
-  // Hover-to-preview shows another look without touching the design.
-  const previewScene = useStore(app.preview, (s) => s.scene);
-  const previewLabel = useStore(app.preview, (s) => s.label);
-  const scene = previewScene ?? realScene;
+  const scene = useScene((s) => s.scene);
   const selection = useScene((s) => s.selection);
   const hasContent = useUi((s) => s.hasContent);
   const zoomPref = useUi((s) => s.zoom);
@@ -373,17 +369,10 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
     : "#FF8FAB";
 
   const showMarks =
-    hasContent &&
-    !selection &&
-    tool === "select" &&
-    !editing &&
-    !narrow &&
-    !showFrames &&
-    !previewScene;
+    hasContent && !selection && tool === "select" && !editing && !narrow && !showFrames;
   const zoomed = zoom > fit * 1.01;
   // The screens of a multi-screen design take drops, clicks and focus (not while a motion plays).
-  const showScreens =
-    hasContent && mode === "screenshot" && !showFrames && !previewScene && !!activeLayout(scene);
+  const showScreens = hasContent && mode === "screenshot" && !showFrames && !!activeLayout(scene);
 
   return (
     <main
@@ -446,21 +435,16 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
               )}
             </div>
           )}
-          {!showFrames && !previewScene && (
+          {!showFrames && (
             <AnnotationLayer geo={{ layout, zoom }} left={left} top={top} compRef={compRef} />
           )}
-          {mode === "screenshot" && !showFrames && !previewScene && (
+          {mode === "screenshot" && !showFrames && (
             <CaptionLayer layout={layout} zoom={zoom} left={left} top={top} />
           )}
-          {mode === "code" && !showFrames && !previewScene && (
+          {mode === "code" && !showFrames && (
             <CodeLineLayer layout={layout} zoom={zoom} left={left} top={top} />
           )}
-          {previewLabel && (
-            <div className="preview-pill" aria-hidden="true">
-              Preview · {previewLabel}
-            </div>
-          )}
-          {!previewScene && !showFrames && <StageNotes narrow={narrow} />}
+          {!showFrames && <StageNotes narrow={narrow} />}
           {motion && <Timeline narrow={narrow} />}
           {!narrow && <Dock />}
         </>

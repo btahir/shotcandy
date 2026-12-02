@@ -1,6 +1,6 @@
 /**
  * The newer controls: smart export scale and destinations, the Candy Jar's
- * keyboard model, hover-to-preview, Candy Shuffle, Edit gradient, frame theme,
+ * keyboard model, click-to-apply styles, Candy Shuffle, Edit gradient, frame theme,
  * position and bleed, long and small screenshots, code line highlighting and
  * undo across modes.
  */
@@ -146,14 +146,15 @@ test("Candy Jar: focus trap, Esc closes cleanly, focus returns, Enter applies th
   await expect(page.getByTestId("stage")).toBeFocused();
 });
 
-test("hovering a style previews it on the stage and reverts on leave", async ({ page }) => {
+test("hovering a style changes nothing; only a click applies it", async ({ page }) => {
   await open(page);
   await loadSample(page);
-  await page.getByRole("button", { name: /^Grape Isometric style/ }).hover();
-  await expect(page.locator(".preview-pill")).toHaveText("Preview · Grape Isometric");
+  const style = page.getByRole("button", { name: /^Grape Isometric style/ });
+  await style.hover();
+  await page.waitForTimeout(250);
   expect((await scene(page)).meta.stylePresetId).toBe("sherbet");
-  await page.mouse.move(400, 500);
-  await expect(page.locator(".preview-pill")).toHaveCount(0);
+  await style.click();
+  await expect.poll(async () => (await scene(page)).meta.stylePresetId).not.toBe("sherbet");
 });
 
 test("Candy Shuffle re-rolls the composition in one undo step", async ({ page }) => {

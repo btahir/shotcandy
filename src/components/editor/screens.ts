@@ -203,7 +203,6 @@ export class ScreensController {
     if (!def) return;
     const label = id === "single" ? "Single screen" : `${def.label} layout`;
     if (!this.edit((s) => setLayout(s, id), label, opts.coalesce)) return;
-    this.app.clearPreview(true);
     this.app.ui.set((u) => ({ xfade: u.xfade + 1 }));
     const scene = this.scene;
     if (id === "single") {
