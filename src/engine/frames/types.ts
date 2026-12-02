@@ -51,6 +51,8 @@ export interface FrameLayoutInput {
   /** The user's corner radius (cu); window-like frames use it for their corners. */
   radius: number;
   smoothing: number;
+  /** Phones and tablets: a chosen orientation; absent follows the content. */
+  orientation?: "portrait" | "landscape";
 }
 
 export interface FrameDrawInput {

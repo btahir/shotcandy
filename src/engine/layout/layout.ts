@@ -210,6 +210,7 @@ export function cardGeometryForUnits(scene: Scene, c: Size): CardGeometry {
       content: c,
       radius: card.radius,
       smoothing: card.smoothing,
+      orientation: card.frame.orientation,
     });
     outline = geo.outline;
     plateRect = geo.screen;

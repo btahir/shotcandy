@@ -342,6 +342,19 @@ describe("card geometry", () => {
     // The camera (left short edge) sits in the margin, not over the content.
     const cam = ((PHONE.camera.offset ?? 0) + PHONE.camera.diameter) * land.screen.height;
     expect(x).toBeGreaterThanOrEqual(cam);
+    // A chosen orientation wins: the shot stays upright, letterboxed inside the screen.
+    const upright = deviceScreen(PHONE, { width: 1000, height: 625 }, "portrait");
+    expect(upright.orientation).toBe("portrait");
+    expect(upright.screen.height).toBeGreaterThan(upright.screen.width);
+    expect(upright.content.width).toBe(1000);
+    expect(upright.content.x).toBeGreaterThan(0);
+    expect(upright.content.y + upright.content.height).toBeLessThan(upright.screen.height);
+    const sideways = deviceScreen(PHONE, { width: 461, height: 1000 }, "landscape");
+    expect(sideways.orientation).toBe("landscape");
+    expect(sideways.screen.width).toBeGreaterThan(sideways.screen.height);
+    expect(sideways.content.y).toBeGreaterThan(0);
+    // Picking the side the shot already has changes nothing.
+    expect(deviceScreen(PHONE, { width: 461, height: 1000 }, "portrait")).toEqual(portrait);
     // Tablets keep ordinary shots edge to edge.
     expect(deviceScreen(TABLET, { width: 1000, height: 694 }).content.x).toBe(0);
     const s = bare((q) => setIn(q, ["card", "frame", "id"], "phone"));

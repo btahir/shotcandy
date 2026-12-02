@@ -426,6 +426,8 @@ export interface FrameRef {
   lights?: "color" | "mono";
   /** Device camera dot (default true). */
   camera?: boolean;
+  /** Phones and tablets: hold the device this way. Absent = follow the screenshot's shape. */
+  orientation?: "portrait" | "landscape";
   /** Design canvas frame: show the pixel size under it (default true). `title` is its name. */
   sizeTag?: boolean;
 }

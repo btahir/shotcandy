@@ -320,27 +320,41 @@ export const browserKind: FrameKind<BrowserSpec> = {
  * (a portrait phone shot, a tablet shot) fills the screen edge to edge. Anything
  * else is letterboxed inside a screen of plausible proportions, with safe
  * margins so the screen's rounded corners and the camera never cover it, and a
- * landscape image turns the device sideways (camera on a short edge).
+ * landscape image turns the device sideways (camera on a short edge). A chosen
+ * orientation overrides that: the content stays upright and is letterboxed.
  */
+export type DeviceOrientation = "portrait" | "landscape";
+
 export interface DeviceScreen {
   screen: Size;
   content: Rect;
   contentRadius: number;
   screenRadius: number;
-  orientation: "portrait" | "landscape";
+  orientation: DeviceOrientation;
 }
 
-export function deviceScreen(spec: DeviceSpec, content: Size): DeviceScreen {
+export function deviceScreen(
+  spec: DeviceSpec,
+  content: Size,
+  want?: DeviceOrientation,
+): DeviceScreen {
   const { width: w, height: h } = content;
   const short = Math.max(1e-9, Math.min(w, h));
   const long = Math.max(w, h);
-  const landscape = w > h * 1.001;
+  const wide = w > h * 1.001;
+  const landscape = want ? want === "landscape" : wide;
   const orientation = landscape ? "landscape" : "portrait";
+  // Content along the device's short and long axes (they swap when the
+  // chosen orientation goes against the image's own shape).
+  const cS = Math.max(1e-9, landscape ? h : w);
+  const cL = landscape ? w : h;
   const A = long / short;
   const fb = spec.fullBleed;
-  const bleedOk = fb
-    ? A >= fb.min && A <= fb.max && (!landscape || spec.id !== "phone")
-    : A >= spec.aspect.min && A <= spec.aspect.max;
+  const bleedOk =
+    landscape === wide &&
+    (fb
+      ? A >= fb.min && A <= fb.max && (!landscape || spec.id !== "phone")
+      : A >= spec.aspect.min && A <= spec.aspect.max);
   if (bleedOk) {
     const rs = Math.min(spec.screenRadius * short, short / 2);
     return {
@@ -352,21 +366,21 @@ export function deviceScreen(spec: DeviceSpec, content: Size): DeviceScreen {
     };
   }
   // Safe margin on the short axis, scaled with the screen's corner radius.
-  let dS = short * spec.screenRadius * 0.26;
-  let S = short + 2 * dS;
+  let dS = cS * spec.screenRadius * 0.26;
+  let S = cS + 2 * dS;
   let rs = spec.screenRadius * S;
   const cam = spec.camera;
   const camClear = cam.placement === "screen" ? ((cam.offset ?? 0) + cam.diameter * 1.5) * S : 0;
   const dLmin = Math.max(camClear, 0.6 * rs);
-  let L = Math.max(long + 2 * dLmin, spec.aspect.min * S);
+  let L = Math.max(cL + 2 * dLmin, spec.aspect.min * S);
   if (L > spec.aspect.max * S) {
     // Too long for the device: widen the short axis instead (letterbox the other way).
     S = L / spec.aspect.max;
-    dS = (S - short) / 2;
+    dS = (S - cS) / 2;
     rs = spec.screenRadius * S;
-    L = Math.max(long + 2 * Math.max(camClear, 0.6 * rs), spec.aspect.min * S);
+    L = Math.max(cL + 2 * Math.max(camClear, 0.6 * rs), spec.aspect.min * S);
   }
-  const dL = (L - long) / 2;
+  const dL = (L - cL) / 2;
   const screen = landscape ? { width: L, height: S } : { width: S, height: L };
   const rect: Rect = landscape
     ? { x: dL, y: dS, width: w, height: h }
@@ -451,8 +465,8 @@ export const deviceKind: FrameKind<DeviceSpec> = {
   kind: "device",
   supportsInset: false,
   usesCardRadius: false,
-  layout(spec, { plate }) {
-    const ds = deviceScreen(spec, plate);
+  layout(spec, { plate, orientation }) {
+    const ds = deviceScreen(spec, plate, orientation);
     const m = deviceMetrics(spec, ds.screen, ds.orientation);
     const landscape = ds.orientation === "landscape";
     const padW = landscape ? (spec.padAllSides ? 2 * m.p : 0) : 2 * m.p;

@@ -540,6 +540,9 @@ function card(c: Ctx, v: unknown): CardStyle {
         ? { lights: oneOf(c, "card.frame.lights", fr.lights, ["color", "mono"] as const, "color") }
         : {}),
       ...(typeof fr.camera === "boolean" ? { camera: fr.camera } : {}),
+      ...(fr.orientation === "portrait" || fr.orientation === "landscape"
+        ? { orientation: fr.orientation }
+        : {}),
       ...(typeof fr.sizeTag === "boolean" ? { sizeTag: fr.sizeTag } : {}),
     },
     radius: num(c, "card.radius", o.radius, d.radius, 0, 500),

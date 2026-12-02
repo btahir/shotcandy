@@ -17,6 +17,7 @@ import {
   getStylePreset,
   importImage,
   isVideoScene,
+  layoutScene,
   resolveFrame,
 } from "@/engine";
 import { REELBIRD_URL } from "@/config/site";
@@ -1184,6 +1185,14 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
   const app = useApp();
   const frame = useScene((s) => s.scene.card.frame);
   const device = ["phone", "tablet", "laptop"].includes(frame.id);
+  // Phones and tablets follow the screenshot's shape until a side is picked.
+  const held = useScene((s) =>
+    s.scene.card.frame.id === "phone" || s.scene.card.frame.id === "tablet"
+      ? (s.scene.card.frame.orientation ??
+        layoutScene(s.scene, app.library).card.frame?.geometry.orientation ??
+        "portrait")
+      : null,
+  );
   const label = FRAMES.find((f) => f.id === frame.id)?.label ?? frame.id;
   const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -1287,6 +1296,28 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
                 onKeyDown={(e) => e.stopPropagation()}
               />
             </label>
+          )}
+          {held && (
+            <Segmented
+              label="Orientation"
+              className="theme-seg"
+              value={held}
+              onChange={(v) => app.set(["card", "frame", "orientation"], v)}
+              options={[
+                {
+                  value: "portrait",
+                  label: "Portrait",
+                  icon: <Icon name="framePhone" size="xs" />,
+                  title: "Hold the device upright",
+                },
+                {
+                  value: "landscape",
+                  label: "Landscape",
+                  icon: <Icon name="framePhone" size="xs" style={{ rotate: "90deg" }} />,
+                  title: "Turn the device sideways",
+                },
+              ]}
+            />
           )}
           {device && (
             <Segmented
