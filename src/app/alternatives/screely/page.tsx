@@ -219,7 +219,7 @@ const d: ToolPageData = {
     ],
     [
       "Is Shotcandy free like Screely?",
-      "Yes. No account, no watermark, no paid plan. It's open source under the MIT license.",
+      "Yes. No account, no paid plan, and the corner credit is one click off. It's open source under the MIT license.",
     ],
     [
       "Can I set the URL in the browser frame?",

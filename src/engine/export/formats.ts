@@ -24,6 +24,8 @@ export interface ExportOptions {
   scale: number;
   /** 0..1 for JPEG/WebP (default 0.92). Ignored for PNG. */
   quality?: number;
+  /** Draw the "shotcandy.app" mark in the corner. */
+  watermark?: boolean;
 }
 
 export const EXPORT_SCALES = [1, 2, 3, 4] as const;

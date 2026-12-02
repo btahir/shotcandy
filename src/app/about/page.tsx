@@ -8,7 +8,7 @@ import { STYLE_PRESETS } from "@/engine/presets/styles";
 import { CODE_LANGUAGE_COUNT, jsonLd, webPageGraph } from "@/lib/jsonld";
 
 const DESC =
-  "Shotcandy is a free, open-source screenshot and screen recording beautifier that runs in your browser. No account, no upload, no watermark.";
+  "Shotcandy is a free, open-source screenshot and screen recording beautifier that runs in your browser. No account, no upload, no paywall.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/about/",
@@ -69,7 +69,10 @@ const FAQ: [string, string][] = [
     "Can I use the images commercially?",
     "Yes. Your exports are yours. The built-in wallpapers and frames are part of the project and MIT licensed.",
   ],
-  ["Is there a watermark or a paid plan?", "No watermark, no plan, no locked features."],
+  [
+    "Is there a watermark or a paid plan?",
+    "Exports carry a small shotcandy.app credit in the corner by default. Switch it off in the Export panel, for free. No plan, no locked features.",
+  ],
   [
     "How do I report a bug or suggest a style?",
     "Open an issue on the repository. Style suggestions with a screenshot are very welcome.",
@@ -93,7 +96,7 @@ export default function AboutPage() {
             <p className="lede" style={{ marginTop: 16, maxWidth: 500 }}>
               Shotcandy is a free, open-source screenshot beautifier that runs in your browser. It
               turns a plain screenshot or screen recording into a share-ready image or video in a
-              few seconds: no account, no upload, no watermark, no paywall.
+              few seconds: no account, no upload, no paywall.
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 28, flexWrap: "wrap" }}>
               <Link className="btn btn-primary btn-xl" href="/">
@@ -173,7 +176,7 @@ export default function AboutPage() {
               <h2 className="h3">Free, really</h2>
               <p className="body-copy">
                 Every feature is free: 4× export, every frame, every background. No sign-up, no
-                watermark, no “Pro” badge.
+                “Pro” badge, and the small corner credit is one click off.
               </p>
             </div>
             <div className="card-soft pillar">

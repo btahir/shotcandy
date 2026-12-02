@@ -25,6 +25,8 @@ export interface AnimationExportOptions {
   gifColors?: GifColors;
   /** GIF ordered dithering (default on). */
   dither?: boolean;
+  /** Draw the "shotcandy.app" mark in the corner of every frame. */
+  watermark?: boolean;
 }
 
 export interface AnimationPlan {

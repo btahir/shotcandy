@@ -28,6 +28,7 @@ import { useActiveGroups } from "./BatchScope";
 import { activeItem } from "@/engine/batch/batch";
 import { batchFileName } from "@/engine/batch/names";
 import { MotionExportPanel } from "./MotionExport";
+import { WatermarkToggle } from "./WatermarkToggle";
 import {
   COPY_MAX_LONG,
   DESTINATIONS,
@@ -733,6 +734,7 @@ export function ExportPanel({
           />
         </div>
       )}
+      <WatermarkToggle />
       {!compact && (
         <>
           <div className="sub" style={{ marginTop: 10 }}>

@@ -229,7 +229,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it free?",
-      "Yes, with no watermark and no account. Shotcandy is open source under the MIT license.",
+      "Yes, with no account. A small shotcandy.app credit sits in the corner by default; switch it off in Export. Shotcandy is open source under the MIT license.",
     ],
   ],
   related: [

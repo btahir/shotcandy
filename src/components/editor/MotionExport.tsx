@@ -12,6 +12,7 @@ import { useModKey } from "@/lib/platform";
 import { Icon } from "../icons";
 import { Segmented, Switch } from "../ui/controls";
 import { formatBytes } from "./app";
+import { WatermarkToggle } from "./WatermarkToggle";
 import { useApp, useScene, useUi } from "./context";
 
 const VIDEO_RES = [
@@ -233,6 +234,7 @@ export function MotionExportPanel({ onDone }: { onDone?: () => void }) {
           </div>
         </>
       )}
+      <WatermarkToggle />
       <div className="motion-summary mono" data-testid="motion-summary">
         {plan && (
           <>

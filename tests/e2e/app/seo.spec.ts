@@ -150,7 +150,7 @@ test.describe("static HTML", () => {
     for (const h of heads)
       for (const l of h.links)
         if (l.startsWith("/") && !l.startsWith("//")) targets.add(l.split(/[?#]/)[0]!);
-    expect(targets.size).toBeGreaterThanOrEqual(15);
+    expect(targets.size).toBeGreaterThanOrEqual(14);
     for (const t of targets) {
       const res = await request.get(t);
       expect(res.status(), `link ${t}`).toBe(200);

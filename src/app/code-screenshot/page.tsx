@@ -187,7 +187,7 @@ const d: ToolPageData = {
   faq: [
     [
       "Is this code screenshot tool free?",
-      "Yes. Shotcandy is free and open source, with no watermark and no sign-up. Export as PNG, JPEG or WebP up to 4×, or as MP4, WebM and GIF.",
+      "Yes. Shotcandy is free and open source, with no sign-up, and the corner credit is one click off. Export as PNG, JPEG or WebP up to 4×, or as MP4, WebM and GIF.",
     ],
     [
       "Is my code uploaded anywhere?",

@@ -267,8 +267,8 @@ const d: ToolPageData = {
       "Usually because it has an alpha channel (transparency). Shotcandy's App Store exports are saved without one.",
     ],
     [
-      "Is it really free, with no watermark?",
-      "Yes. There's no account, no plan and no watermark. The project is open source under the MIT license.",
+      "Is it really free?",
+      "Yes. There's no account and no plan, and App Store sets never carry a watermark. The project is open source under the MIT license.",
     ],
     [
       "Are my app screenshots uploaded?",

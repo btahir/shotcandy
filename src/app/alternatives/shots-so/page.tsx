@@ -115,7 +115,7 @@ const d: ToolPageData = {
         <ul>
           <li>
             <b>You don&apos;t want to pay or sign in.</b> Every feature, 4× export included, is
-            free, with no watermark.
+            free, and the corner credit is one click off.
           </li>
           <li>
             <b>You have many screenshots.</b> Style up to 100 at once and export a ZIP with the
@@ -190,7 +190,7 @@ const d: ToolPageData = {
   faq: [
     [
       "Is Shotcandy really free?",
-      "Yes. There's no plan, no account and no watermark. Support is optional and changes nothing in the app.",
+      "Yes. There's no plan and no account. A small corner credit is on by default and one click off.",
     ],
     [
       "Can I import my Shots.so designs?",

@@ -39,7 +39,7 @@ const d: ToolPageData = {
   steps: [
     ["Paste", "Copy any screenshot and press ⌘V (Ctrl+V), or drop a file above."],
     ["Pick a style", "Every style previews on your own screenshot. Press S to shuffle."],
-    ["Export", "Copy it, or download PNG, JPEG or WebP up to 4×. No watermark."],
+    ["Export", "Copy it, or download PNG, JPEG or WebP up to 4×. The corner credit is optional."],
   ],
   examples: [
     {

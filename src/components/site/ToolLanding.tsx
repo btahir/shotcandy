@@ -212,7 +212,7 @@ export function ToolLanding({ d }: { d: ToolPageData }) {
                 <Icon name="check" size="sm" /> No sign-up
               </span>
               <span>
-                <Icon name="check" size="sm" /> No watermark
+                <Icon name="check" size="sm" /> Watermark optional
               </span>
               <span>
                 <Icon name="check" size="sm" /> Stays on your device

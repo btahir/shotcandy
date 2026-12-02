@@ -233,7 +233,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it free and private?",
-      "Yes. No sign-up, no watermark, and your screenshot never leaves your browser.",
+      "Yes. No sign-up, the corner credit is one click off, and your screenshot never leaves your browser.",
     ],
     [
       "Can I export at higher resolution?",

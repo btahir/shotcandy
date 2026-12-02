@@ -194,7 +194,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it free, and is anything uploaded?",
-      "It's free with no watermark, and nothing is uploaded: the layout is drawn in your browser.",
+      "It's free (the small corner credit is one click off), and nothing is uploaded: the layout is drawn in your browser.",
     ],
     [
       "Can I go back to one screenshot?",

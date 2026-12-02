@@ -94,6 +94,7 @@ export async function exportWithResolver(
     env,
     cache,
     matte: options.format === "jpeg" ? "#ffffff" : null,
+    watermark: !!options.watermark,
   });
   const t1 = now();
   let mime = MIME_TYPES[options.format];

@@ -183,6 +183,8 @@ export interface ExportSettings {
   /** What the Export button produces: a still image or the motion clip. */
   kind: "image" | "motion";
   motion: MotionExportSettings;
+  /** The "shotcandy.app" mark in the corner of images and clips (App Store sets never get it). */
+  watermark: boolean;
 }
 
 /** GIF defaults (640 px, 15 fps) keep typical 3-4 s loops under 5 MB (REVIEW r2 N7). */
@@ -302,6 +304,7 @@ export function defaultExportSettings(): ExportSettings {
     pattern: DEFAULT_FILENAME_PATTERN,
     kind: "image",
     motion: { ...DEFAULT_MOTION_EXPORT },
+    watermark: true,
   };
 }
 
@@ -329,6 +332,7 @@ function loadSettings(): ExportSettings {
         (p.v ?? 0) < 3
           ? { ...loadMotionSettings(p.motion), gifSize: 640, gifFps: 15 }
           : loadMotionSettings(p.motion),
+      watermark: p.watermark !== false,
     };
   } catch {
     return d;
@@ -2081,6 +2085,7 @@ export class EditorApp {
           ...(settings.format === "gif"
             ? { fps: settings.gifFps, gifColors: settings.gifColors, dither: settings.dither }
             : {}),
+          watermark: this.watermarkOn(),
         },
         {
           signal: ac.signal,
@@ -2187,6 +2192,7 @@ export class EditorApp {
       ...(gif
         ? { fps: settings.gifFps, gifColors: settings.gifColors, dither: settings.dither }
         : {}),
+      watermark: this.watermarkOn(),
     };
     const result = this.animator
       .export(scene, this.exportAssets(scene), opts, { signal: ac.signal })
@@ -2295,6 +2301,11 @@ export class EditorApp {
       : this.scene;
   }
 
+  /** Whether exports carry the corner mark (never on App Store slides). */
+  watermarkOn(): boolean {
+    return this.ui.get().exportSettings.watermark && this.ui.get().mode !== "appstore";
+  }
+
   runExport(
     format: ExportFormat,
     scale: number,
@@ -2310,6 +2321,7 @@ export class EditorApp {
       format,
       scale,
       ...(quality !== undefined ? { quality } : {}),
+      watermark: this.watermarkOn(),
     });
   }
 

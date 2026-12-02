@@ -216,7 +216,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it really free?",
-      "Yes. Every feature is free and there is no watermark. Shotcandy is open source under the MIT license.",
+      "Yes. Every feature is free, and the small corner credit is one click off. Shotcandy is open source under the MIT license.",
     ],
     [
       "Are my screenshots uploaded anywhere?",

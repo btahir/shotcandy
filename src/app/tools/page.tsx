@@ -116,7 +116,8 @@ export default function ToolsPage() {
                 loop.
               </p>
               <p>
-                Everything is free, with no account and no watermark, and the code is on{" "}
+                Everything is free, with no account, the corner credit is one click off, and the
+                code is on{" "}
                 <a href="https://github.com/btahir/shotcandy" target="_blank" rel="noreferrer">
                   GitHub
                 </a>{" "}

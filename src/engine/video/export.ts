@@ -71,7 +71,13 @@ export async function renderVideoAnimation(
     const t = n / fps;
     const resolver = withVideoFrame(assets, assetId, frameImage, n);
     const pose = evaluateScene(scene, t, { ...mctx, assets: resolver });
-    renderScene(g, pose, resolver, { scale: options.scale, env, cache, matte: "#ffffff" });
+    renderScene(g, pose, resolver, {
+      scale: options.scale,
+      env,
+      cache,
+      matte: "#ffffff",
+      watermark: !!options.watermark,
+    });
   };
 
   const mb = await import("mediabunny");

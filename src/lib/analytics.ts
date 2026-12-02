@@ -13,7 +13,11 @@ export function track(name: string, data?: Record<string, string | number>): voi
   }
 }
 
-type Emitter = { on(evt: string, fn: (arg?: unknown) => void): () => void };
+type Emitter = {
+  on(evt: string, fn: (arg?: unknown) => void): () => void;
+  /** Whether exports carry the corner mark right now. */
+  watermarkOn(): boolean;
+};
 
 const formatOf = (r: unknown): string => {
   const mime =
@@ -23,15 +27,19 @@ const formatOf = (r: unknown): string => {
   return mime.split("/")[1]?.split(";")[0] || "unknown";
 };
 
+const mark = (app: Emitter) => (app.watermarkOn() ? "on" : "off");
+
 /** Count every finished export: images, copies, clips, batches and App Store sets. */
 export function trackExports(app: Emitter): () => void {
   const offs = [
-    app.on("downloaded", (r) => track("export-image", { format: formatOf(r) })),
-    app.on("copied", () => track("copy-image")),
-    app.on("motion-exported", (r) => track("export-video", { format: formatOf(r) })),
+    app.on("downloaded", (r) => track("export-image", { format: formatOf(r), mark: mark(app) })),
+    app.on("copied", () => track("copy-image", { mark: mark(app) })),
+    app.on("motion-exported", (r) =>
+      track("export-video", { format: formatOf(r), mark: mark(app) }),
+    ),
     app.on("batch-exported", (r) => {
       const { names = [], target = "zip" } = (r ?? {}) as { names?: string[]; target?: string };
-      track("export-batch", { count: names.length, target });
+      track("export-batch", { count: names.length, target, mark: mark(app) });
     }),
     app.on("set-exported", (r) =>
       track("export-appstore", { count: Array.isArray(r) ? r.length : 0 }),

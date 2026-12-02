@@ -56,7 +56,13 @@ export async function renderAnimation(
   };
   const draw = (n: number) => {
     const pose = evaluateScene(timed, n / fps, mctx);
-    renderScene(g, pose, assets, { scale: options.scale, env, cache, matte: "#ffffff" });
+    renderScene(g, pose, assets, {
+      scale: options.scale,
+      env,
+      cache,
+      matte: "#ffffff",
+      watermark: !!options.watermark,
+    });
   };
 
   let bytes: Uint8Array;

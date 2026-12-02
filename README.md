@@ -12,7 +12,7 @@
 **A free, open-source screenshot beautifier and mockup maker that runs in your browser.**
 
 Shotcandy turns a plain screenshot or screen recording into a share-ready image or video in seconds.<br>
-Style one screenshot or a hundred, or put several in one mockup. No account, no upload, no watermark.
+Style one screenshot or a hundred, or put several in one mockup. No account, no upload, no paywall.
 
 <p>
   <a href="https://shotcandy.app"><b>Open the editor</b></a> ·
@@ -30,7 +30,6 @@ Style one screenshot or a hundred, or put several in one mockup. No account, no 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a1f1a?style=flat-square" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/runs-100%25_in_your_browser-ff9a3c?style=flat-square" alt="Runs 100% in your browser">
   <img src="https://img.shields.io/badge/account-not_needed-2fcf9a?style=flat-square" alt="No account needed">
-  <img src="https://img.shields.io/badge/watermark-never-7c5cff?style=flat-square" alt="No watermark">
 </p>
 
 <img src="docs/media/hero.webp" alt="A plain dashboard screenshot blooms into a styled image, then shuffles through Grape Isometric, Strawberry Satin, Midnight Spotlight, Tangerine Tilt, Caramel Laptop, Grape Aurora and Retro Pop" width="1000">
@@ -62,7 +61,7 @@ Every "after" below is a real export from Shotcandy's engine, one click from the
 
 - **Instant.** Press <kbd>⌘</kbd> <kbd>V</kbd>. Your screenshot lands already styled, and every style thumbnail previews _your_ image, not a sample.
 - **Private.** Nothing leaves your browser. There is no server to upload to.
-- **Free, for real.** No account, no paywall, no locked styles, no watermark. MIT licensed.
+- **Free, for real.** No account, no paywall, no locked styles. Exports carry a small shotcandy.app credit in the corner that you can switch off in one click. MIT licensed.
 - **Made for sharing.** Exports are sized and compressed for the place you are posting, and they can move.
 
 It's a free, no-upload alternative to Xnapper, Pika, Shots.so and Carbon that works on any system with a browser. There's an honest comparison at [shotcandy.app/alternatives](https://shotcandy.app/alternatives/).

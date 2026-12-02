@@ -48,6 +48,7 @@ import { warpPerspective } from "./perspective";
 import { affinePath, drawShadows } from "./shadow";
 import { isDark, mixColors, toCss } from "../math/color";
 import { resolveFrame } from "../frames/registry";
+import { drawWatermark } from "./watermark";
 // Content kinds beyond images register themselves with the content registry.
 import "../code/render";
 import "../post/render";
@@ -65,6 +66,8 @@ export interface RenderOptions {
    * image on (the editor preview).
    */
   emptySlots?: "skip" | "placeholder";
+  /** Draw the "shotcandy.app" mark in the bottom-right corner. */
+  watermark?: boolean;
 }
 
 export interface RenderResult {
@@ -212,6 +215,7 @@ export function renderScene(
   drawScenery(ctx, scene, layout.canvas, layout.caption, W, H, unit, scale, focus, deps);
   drawCardPass(ctx, scene, layout, scale, W, H, deps, { stack: true, reflection: true });
   drawCanvasAnnotations(ctx, scene, layout.canvas, layout.k, scale);
+  if (options.watermark) drawWatermark(ctx, layout.canvas, W, H, scale);
   ctx.restore();
   cache.trim();
   return { layout, width: W, height: H };
@@ -493,6 +497,7 @@ function renderGroup(
     );
   }
   drawCanvasAnnotations(ctx, scene, group.canvas, group.k, scale);
+  if (options.watermark) drawWatermark(ctx, group.canvas, W, H, scale);
   ctx.restore();
   cache.trim();
   return { layout: primary, width: W, height: H };

@@ -46,6 +46,8 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
   const fontsReady = useUi((s) => s.fontsReady);
   const stageFocus = useUi((s) => s.stageFocus);
   const mode = useUi((s) => s.mode);
+  // The corner mark shows on the canvas exactly as it will in the file.
+  const watermark = useUi((s) => s.exportSettings.watermark) && mode !== "appstore";
   const board = mode === "appstore";
   const previewing = useStore(app.playback, (s) => s.playing || s.t !== null);
   const motion = scene.animation;
@@ -165,6 +167,7 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
       scale: s,
       cache: app.cache,
       emptySlots: "placeholder",
+      watermark,
     });
     const ms = performance.now() - t0;
     (window as unknown as { __shotcandyRenderMs?: number }).__shotcandyRenderMs = ms;
@@ -196,6 +199,7 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
     fontsReady,
     assetsVersion,
     showFrames,
+    watermark,
   ]);
 
   useEffect(() => (motion ? app.playback.subscribe(schedule) : undefined), [app, motion, schedule]);

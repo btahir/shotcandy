@@ -431,3 +431,31 @@ test.describe("menus give focus back when they close", () => {
     await expect(options).toBeFocused();
   });
 });
+
+test("exports carry the shotcandy.app mark until it is switched off", async ({ page }) => {
+  await open(page);
+  await loadSample(page);
+  const corner = (on: boolean) =>
+    page.evaluate(async (on) => {
+      type App = {
+        setExportSettings(s: { watermark: boolean }): void;
+        runExport(format: "png", scale: number): Promise<{ blob: Blob }>;
+      };
+      const app = (window as never as { __shotcandy: { app: App } }).__shotcandy.app;
+      app.setExportSettings({ watermark: on });
+      const r = await app.runExport("png", 1);
+      const bmp = await createImageBitmap(r.blob);
+      const c = new OffscreenCanvas(bmp.width, bmp.height);
+      const g = c.getContext("2d")!;
+      g.drawImage(bmp, 0, 0);
+      const w = Math.round(bmp.width * 0.2);
+      const h = Math.round(bmp.height * 0.08);
+      const d = g.getImageData(bmp.width - w, bmp.height - h, w, h).data;
+      let pink = 0;
+      for (let i = 0; i < d.length; i += 4)
+        if (d[i]! > 235 && d[i + 1]! < 110 && d[i + 2]! > 95 && d[i + 2]! < 150) pink++;
+      return pink;
+    }, on);
+  expect(await corner(true)).toBeGreaterThan(20);
+  expect(await corner(false)).toBe(0);
+});

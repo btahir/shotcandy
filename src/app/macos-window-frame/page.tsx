@@ -194,7 +194,7 @@ const d: ToolPageData = {
   faq: [
     [
       "Is it free to add a macOS frame?",
-      "Yes. Shotcandy is free and open source, with no watermark and no sign-up. Export up to 4× resolution as PNG, JPEG or WebP.",
+      "Yes. Shotcandy is free and open source, with no sign-up, and the corner credit is one click off. Export up to 4× resolution as PNG, JPEG or WebP.",
     ],
     [
       "Is my screenshot uploaded?",
