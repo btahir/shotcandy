@@ -526,8 +526,7 @@ export const deviceKind: FrameKind<DeviceSpec> = {
       const d = spec.camera.diameter * m.u;
       const cx = body.x + body.width / 2;
       const cy = body.y + m.b / 2;
-      fillCircle(ctx, cx, cy, d / 2, t.camera);
-      fillCircle(ctx, cx, cy, (d * 0.56) / 2, t.lens);
+      drawCameraLens(ctx, cx, cy, d, t.camera, t.lens);
     }
   },
   drawFront(ctx, spec, { ref, geometry }) {
@@ -538,10 +537,33 @@ export const deviceKind: FrameKind<DeviceSpec> = {
     const along = m.b + (spec.camera.offset ?? 0) * m.u + d / 2;
     const cx = m.landscape ? m.body.x + along : m.body.x + m.body.width / 2;
     const cy = m.landscape ? m.body.y + m.body.height / 2 : m.body.y + along;
-    fillCircle(ctx, cx, cy, d / 2, t.camera);
-    fillCircle(ctx, cx, cy, (d * 0.56) / 2, t.lens);
+    drawCameraLens(ctx, cx, cy, d, t.camera, t.lens);
   },
 };
+
+/**
+ * A front camera that still reads on a black screen: the dark housing, a faint
+ * rim, a blue-grey lens and a small glint up and to the left.
+ */
+function drawCameraLens(
+  ctx: Ctx2D,
+  cx: number,
+  cy: number,
+  d: number,
+  housing: string,
+  lens: string,
+): void {
+  fillCircle(ctx, cx, cy, d / 2, housing);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, d / 2 - Math.max(0.5, d * 0.03), 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(0.75, d * 0.06);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.stroke();
+  ctx.restore();
+  fillCircle(ctx, cx, cy, (d * 0.56) / 2, lens);
+  fillCircle(ctx, cx - d * 0.1, cy - d * 0.1, d * 0.08, "#ffffff8c");
+}
 
 // ----------------------------------------------------------------------------
 // Laptop

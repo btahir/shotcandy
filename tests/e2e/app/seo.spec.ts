@@ -29,6 +29,8 @@ const INDEXED = [
   "/og-image-maker/",
   "/macos-window-frame/",
   "/redact-screenshot/",
+  "/round-corners/",
+  "/add-border-to-image/",
   "/alternatives/",
   "/alternatives/shots-so/",
   "/alternatives/screely/",
@@ -118,7 +120,7 @@ test.describe("static HTML", () => {
       for (const t of ["Organization", "WebSite", "WebApplication"])
         expect(types, `${h.path} has ${t}`).toContain(t);
       const app = nodes.find((n) => n["@id"] === `${ORIGIN}/#app`)!;
-      expect((app.featureList as string[]).join(" ")).toMatch(/42 one-click styles/);
+      expect((app.featureList as string[]).join(" ")).toMatch(/44 one-click styles/);
       if (CRUMBED.includes(h.path)) {
         const crumbs = nodes.find((n) => n["@type"] === "BreadcrumbList") as {
           itemListElement: { position: number; item: string }[];
@@ -210,7 +212,7 @@ test.describe("sitemap, robots and llms.txt", () => {
     const txt = await res.text();
     expect(txt.startsWith("# Shotcandy")).toBe(true);
     for (const p of INDEXED.filter((x) => x !== "/")) expect(txt, p).toContain(`${ORIGIN}${p}`);
-    expect(txt).toContain("42 one-click styles");
+    expect(txt).toContain("44 one-click styles");
   });
 });
 
@@ -334,6 +336,8 @@ const NEW_PAGES = [
   "/alternatives/shots-so/",
   "/alternatives/screely/",
   "/code-screenshot/",
+  "/round-corners/",
+  "/add-border-to-image/",
 ];
 
 for (const width of [320, 390, 768]) {

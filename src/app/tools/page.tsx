@@ -7,7 +7,7 @@ import { STYLE_PRESETS } from "@/engine/presets/styles";
 import { jsonLd, webPageGraph } from "@/lib/jsonld";
 
 const DESC =
-  "Every Shotcandy tool in one place: beautifier, batch editor, multi-screen mockups, App Store sets, code images, OG images, window frames and redaction.";
+  "Every Shotcandy tool: beautifier, batch editor, mockups, App Store sets, code to image, OG images, window frames, redaction, rounded corners and borders.";
 
 export const metadata = pageMetadata({
   path: "/tools/",
@@ -34,6 +34,10 @@ const MORE: Record<string, string> = {
     "Auto matches the window to your screenshot, and you can add a title. There's a browser frame with your own URL too.",
   "/redact-screenshot/":
     "Drag over anything private. It happens in your browser, so the original is never uploaded.",
+  "/round-corners/":
+    "Photos, screenshots and logos. Set the corners under Layout; PNG and WebP keep them transparent.",
+  "/add-border-to-image/":
+    "Even borders on Auto, or a fixed size such as Instagram 4:5 with the whole image fitted inside.",
 };
 
 const CRUMBS = [

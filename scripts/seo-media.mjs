@@ -127,6 +127,23 @@ const CARDS = [
     arts: [{ src: "browser-1", style: "left:660px;top:120px;width:480px;transform:rotate(-3deg)" }],
   },
   {
+    file: "brand/og/round-corners.png",
+    lines: ["Round the", "corners of", "any image"],
+    accent: "Round",
+    arts: [
+      { src: "corners-1", style: "left:650px;top:110px;width:460px;transform:rotate(4deg)" },
+      { src: "corners-3", style: "left:620px;top:300px;width:470px;transform:rotate(-4deg)" },
+    ],
+  },
+  {
+    file: "brand/og/add-border-to-image.png",
+    lines: ["Add a border", "to any image,", "no cropping"],
+    accent: "border",
+    arts: [
+      { src: "border-hero", style: "left:630px;top:130px;width:540px;transform:rotate(-3deg)" },
+    ],
+  },
+  {
     file: "brand/og/tools.png",
     lines: ["Screenshot", "tools that stay", "in your browser"],
     accent: "Screenshot",

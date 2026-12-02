@@ -54,8 +54,8 @@
       { "side": "right", "from": 0.24, "to": 0.34 }
     ],
     "themes": {
-      "dark":  { "rim": ["#3C3D42", "#1F2023", "#2A2B2F", "#1F2023", "#3C3D42"], "rimHighlight": "#FFFFFF1A", "bezel": "#09090A", "button": "#2A2B2F", "camera": "#050506", "lens": "#1A1C24" },
-      "light": { "rim": ["#C9CCD1", "#F2F3F5", "#DDDFE3", "#F2F3F5", "#C9CCD1"], "rimHighlight": "#FFFFFF99", "bezel": "#0B0B0C", "button": "#C4C7CC", "camera": "#050506", "lens": "#1A1C24" }
+      "dark":  { "rim": ["#3C3D42", "#1F2023", "#2A2B2F", "#1F2023", "#3C3D42"], "rimHighlight": "#FFFFFF1A", "bezel": "#09090A", "button": "#2A2B2F", "camera": "#050506", "lens": "#2C3448" },
+      "light": { "rim": ["#C9CCD1", "#F2F3F5", "#DDDFE3", "#F2F3F5", "#C9CCD1"], "rimHighlight": "#FFFFFF99", "bezel": "#0B0B0C", "button": "#C4C7CC", "camera": "#050506", "lens": "#2C3448" }
     }
   },
   "tablet": {

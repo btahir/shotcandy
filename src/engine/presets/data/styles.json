@@ -993,6 +993,95 @@
       }
     },
     {
+      "id": "rounded-cutout",
+      "name": "Rounded Cutout",
+      "family": "minimal",
+      "description": "Just your image with rounded corners, on a transparent background.",
+      "suits": "any",
+      "patch": {
+        "canvas": {
+          "padding": 0,
+          "fit": "contain"
+        },
+        "background": {
+          "fill": {
+            "kind": "none"
+          }
+        },
+        "card": {
+          "frame": {
+            "id": "none",
+            "theme": "auto"
+          },
+          "radius": 36,
+          "shadow": {
+            "preset": "none",
+            "strength": 1,
+            "color": "#1A1A1A"
+          },
+          "border": {
+            "width": 0,
+            "color": "#ffffff66"
+          },
+          "inset": {
+            "width": 0,
+            "color": "auto"
+          },
+          "tilt": {
+            "rotateX": 0,
+            "rotateY": 0,
+            "rotateZ": 0,
+            "perspective": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "white-border",
+      "name": "White Border",
+      "family": "minimal",
+      "description": "A clean white border around the image, square corners and no shadow, like a print.",
+      "suits": "any",
+      "patch": {
+        "canvas": {
+          "padding": 48,
+          "fit": "contain"
+        },
+        "background": {
+          "fill": {
+            "kind": "solid",
+            "color": "#FFFFFF"
+          }
+        },
+        "card": {
+          "frame": {
+            "id": "none",
+            "theme": "auto"
+          },
+          "radius": 0,
+          "shadow": {
+            "preset": "none",
+            "strength": 1,
+            "color": "#1A1A1A"
+          },
+          "border": {
+            "width": 0,
+            "color": "#ffffff66"
+          },
+          "inset": {
+            "width": 0,
+            "color": "auto"
+          },
+          "tilt": {
+            "rotateX": 0,
+            "rotateY": 0,
+            "rotateZ": 0,
+            "perspective": 3
+          }
+        }
+      }
+    },
+    {
       "id": "midnight",
       "name": "Midnight Spotlight",
       "family": "deep",

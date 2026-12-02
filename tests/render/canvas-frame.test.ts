@@ -94,7 +94,7 @@ describe("design canvas frame", () => {
 describe("Minimal styles", () => {
   const minimal = STYLE_PRESETS.filter((p) => p.family === "minimal");
 
-  it("are six flat, untilted styles", () => {
+  it("are eight flat, untilted styles", () => {
     expect(minimal.map((p) => p.id)).toEqual([
       "plain-white",
       "soft-grey",
@@ -102,6 +102,8 @@ describe("Minimal styles", () => {
       "quiet-float",
       "graphite",
       "design-canvas",
+      "rounded-cutout",
+      "white-border",
     ]);
     for (const p of minimal) {
       const t = p.patch.card!.tilt!;

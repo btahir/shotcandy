@@ -33,7 +33,7 @@ import {
 } from "@/engine";
 import { loadAsset, nodeEnv } from "../helpers/node-canvas";
 
-const RUN = !!process.env.SHOWCASE;
+const RUN = !!process.env.SHOWCASE && process.env.SHOWCASE !== "edges";
 const ONLY_SEO = process.env.SHOWCASE === "seo";
 
 describe.skipIf(!RUN || ONLY_SEO)("showcase art", () => {
@@ -451,4 +451,119 @@ describe.skipIf(!RUN)("seo page art", () => {
     );
     setMeasureEnvironment(null);
   }, 180_000);
+});
+
+/**
+ * Art for /round-corners/ and /add-border-to-image/: the Rounded Cutout and
+ * White Border styles (and their radius and colour variations) on screenshots
+ * and on a wallpaper standing in for a photo.
+ *
+ * Run: SHOWCASE=edges pnpm vitest run tests/render/showcase.test.ts
+ */
+describe.skipIf(process.env.SHOWCASE !== "edges")("edge page art", () => {
+  it("renders", async () => {
+    GlobalFonts.registerFromPath("public/fonts/figtree-latin-wght-normal.woff2", "Figtree");
+    registerFont({ id: "ui", label: "UI", stack: "Figtree" });
+    registerFont({ id: "sans", label: "Sans", stack: "Figtree" });
+    setMeasureEnvironment(nodeEnv);
+
+    const names = [
+      "dashboard-light",
+      "mobile-habits",
+      "landing-hero",
+      "editor-dark",
+      "kanban-light",
+    ];
+    const srcs = await Promise.all(names.map((n) => loadAsset(n, `brand/samples/sample-${n}.png`)));
+    const photo = await loadImage("brand/backgrounds/peach-dunes.webp");
+    const assets = new MapAssetResolver([
+      ...srcs,
+      {
+        id: "photo",
+        width: photo.width,
+        height: photo.height,
+        images: [
+          {
+            image: photo as unknown as CanvasImageSource,
+            width: photo.width,
+            height: photo.height,
+          },
+        ],
+      },
+    ]);
+    const cache = new RenderCache();
+    mkdirSync("brand/showcase", { recursive: true });
+
+    /** Render at `width`; with `plate`, set the result on a soft tinted plate with a shadow. */
+    const save = (out: string, s: Scene, width: number, plate?: string) => {
+      const layout = layoutScene(s, assets);
+      const r = renderToCanvas(s, assets, { env: nodeEnv, cache, scale: 1 });
+      const src = r.canvas as unknown as Canvas;
+      let canvas: Canvas;
+      if (plate) {
+        const pad = Math.round(width * 0.08);
+        const inner = width - pad * 2;
+        const ih = Math.round((layout.canvas.height * inner) / layout.canvas.width);
+        canvas = createCanvas(width, ih + pad * 2);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = plate;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.shadowColor = "rgba(40, 20, 10, 0.22)";
+        ctx.shadowBlur = width * 0.03;
+        ctx.shadowOffsetY = width * 0.008;
+        ctx.drawImage(src, pad, pad, inner, ih);
+      } else {
+        const h = Math.round((layout.canvas.height * width) / layout.canvas.width);
+        canvas = createCanvas(width, h);
+        canvas.getContext("2d").drawImage(src, 0, 0, width, h);
+      }
+      writeFileSync(out, canvas.toBuffer("image/webp", 86));
+      console.log(out, canvas.width, canvas.height);
+    };
+    const styled = (style: string, assetId: string, card?: Partial<Scene["card"]>): Scene => {
+      let s = createScene({ content: { kind: "image", assetId } });
+      s = applyStylePatch(s, getStylePreset(style)!.patch, style);
+      return { ...s, card: { ...s.card, ...card } };
+    };
+    const withFill = (s: Scene, color: string, padding?: number): Scene => ({
+      ...s,
+      background: { ...s.background, fill: { kind: "solid", color } },
+      canvas: { ...s.canvas, ...(padding !== undefined ? { padding } : {}) },
+    });
+    const sized = (s: Scene, w: number, h: number): Scene => ({
+      ...s,
+      canvas: { ...s.canvas, size: { kind: "aspect", ratioW: w, ratioH: h } },
+    });
+
+    // /round-corners/
+    save("brand/showcase/corners-hero.webp", styled("rounded-cutout", "landing-hero"), 1100);
+    save("brand/showcase/corners-1.webp", styled("rounded-cutout", "photo", { radius: 60 }), 720);
+    save(
+      "brand/showcase/corners-2.webp",
+      styled("rounded-cutout", "dashboard-light", { radius: 14 }),
+      720,
+    );
+    save(
+      "brand/showcase/corners-3.webp",
+      styled("rounded-cutout", "editor-dark", { radius: 90 }),
+      720,
+    );
+
+    // /add-border-to-image/
+    save("brand/showcase/border-hero.webp", styled("white-border", "photo"), 1100, "#e9dccb");
+    save("brand/showcase/border-1.webp", styled("white-border", "dashboard-light"), 720, "#e9dccb");
+    save(
+      "brand/showcase/border-2.webp",
+      withFill(styled("white-border", "landing-hero"), "#111111", 30),
+      720,
+      "#e9dccb",
+    );
+    save(
+      "brand/showcase/border-3.webp",
+      sized(withFill(styled("white-border", "photo"), "#FF8FB1", 60), 4, 5),
+      720,
+      "#e9dccb",
+    );
+    setMeasureEnvironment(null);
+  }, 120_000);
 });

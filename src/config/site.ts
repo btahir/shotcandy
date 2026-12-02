@@ -56,9 +56,9 @@ export const TOOL_PAGES: readonly SitePage[] = [
   },
   {
     href: "/code-screenshot/",
-    label: "Code screenshot",
-    blurb: "Highlighted code in a window, as PNG, MP4 or GIF.",
-    updated: "2026-09-30",
+    label: "Code to image",
+    blurb: "Turn code into a highlighted image in a window, as PNG, MP4 or GIF.",
+    updated: "2026-12-02",
   },
   {
     href: "/og-image-maker/",
@@ -77,6 +77,18 @@ export const TOOL_PAGES: readonly SitePage[] = [
     label: "Redact a screenshot",
     blurb: "Blur, pixelate or cover private details with a solid box before you share.",
     updated: "2026-09-30",
+  },
+  {
+    href: "/round-corners/",
+    label: "Round corners",
+    blurb: "Round the corners of any image and download a transparent PNG.",
+    updated: "2026-12-02",
+  },
+  {
+    href: "/add-border-to-image/",
+    label: "Add a border to an image",
+    blurb: "A white, black or coloured border, with Instagram sizes that don't crop.",
+    updated: "2026-12-02",
   },
 ];
 

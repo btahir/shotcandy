@@ -6,11 +6,11 @@ import { CODE_LANGUAGES } from "@/engine/code/languages";
 import { CODE_LANGUAGE_COUNT } from "@/lib/jsonld";
 
 const LANGS = CODE_LANGUAGES.filter((l) => l.id !== "text").map((l) => l.label);
-const DESC = `Paste code and get a highlighted image in a window frame. 8 themes, ${CODE_LANGUAGE_COUNT} languages, PNG, MP4 or GIF. Free, open source, nothing uploaded.`;
+const DESC = `Code to image: paste a snippet, get a highlighted code screenshot. 8 themes, ${CODE_LANGUAGE_COUNT} languages, PNG, MP4 or GIF. Free, open source, nothing uploaded.`;
 
 export const metadata = pageMetadata({
   path: "/code-screenshot/",
-  title: "Code screenshot generator, free and private · Shotcandy",
+  title: "Code to image: free code screenshot generator · Shotcandy",
   social: "Turn code into a beautiful image",
   description: DESC,
   image: "/og/code-screenshot.png",
@@ -18,15 +18,15 @@ export const metadata = pageMetadata({
 
 const d: ToolPageData = {
   slug: "code-screenshot",
-  crumb: "Code screenshot",
+  crumb: "Code to image",
   description: DESC,
   ogImage: "/og/code-screenshot.png",
   h1: (
     <>
-      Turn code into a <em>beautiful image</em>
+      Code to image: turn code into a <em>beautiful screenshot</em>
     </>
   ),
-  lede: "Paste a snippet and get a crisp, highlighted code window on a lovely background. Free, private and instant: your code stays in your browser.",
+  lede: "Paste a snippet and get a crisp, highlighted code image on a lovely background, ready as PNG, MP4 or GIF. Free, private and instant: your code stays in your browser.",
   style: "sherbet",
   frameLabel: "code window",
   editorHref: "/?mode=code",
@@ -39,7 +39,7 @@ const d: ToolPageData = {
     width: 1100,
     height: 756,
   },
-  stepsTitle: "How to make a code screenshot",
+  stepsTitle: "How to turn code into an image",
   steps: [
     [
       "Paste your code",
@@ -112,6 +112,24 @@ const d: ToolPageData = {
   },
   sections: [
     {
+      title: "Code to image in three clicks",
+      body: (
+        <>
+          <p>
+            Paste the code above, or open the editor in Code mode. The language is picked for you
+            and the snippet is drawn with syntax colours in a window frame. Choose a theme and a
+            background, then press Export: PNG, JPEG or WebP up to 4×, or copy the image straight to
+            the clipboard and paste it into Slack, X, Notion or a slide.
+          </p>
+          <p>
+            The output is a real image of your code, not a screenshot of your editor, so it has no
+            stray tabs, cursors or scrollbars, and it stays sharp on retina screens because it is
+            drawn fresh at the size you export.
+          </p>
+        </>
+      ),
+    },
+    {
       title: "Animated code screenshots (MP4 and GIF)",
       body: (
         <>
@@ -183,11 +201,15 @@ const d: ToolPageData = {
     checked: COMPARE_CHECKED,
     note: "Carbon and ray.so export SVG, which Shotcandy doesn't.",
   },
-  faqTitle: "Code screenshot FAQ",
+  faqTitle: "Code to image FAQ",
   faq: [
     [
       "Is this code screenshot tool free?",
       "Yes. Shotcandy is free and open source, with no sign-up, and the corner credit is one click off. Export as PNG, JPEG or WebP up to 4×, or as MP4, WebM and GIF.",
+    ],
+    [
+      "How do I convert code to an image?",
+      "Paste your code into the box above or into the editor in Code mode, pick a theme, and press Export. You get a PNG (or JPEG, WebP, MP4 or GIF) of the highlighted code, ready to share.",
     ],
     [
       "Is my code uploaded anywhere?",
