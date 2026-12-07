@@ -10,6 +10,11 @@ export function isApple(): boolean {
   return /mac|iphone|ipad|ipod/i.test(p) || /Mac OS X/.test(navigator.userAgent);
 }
 
+/** True on a Mac, not an iPhone or iPad. The inline head script sets data-mac. */
+export function isMacDesktop(): boolean {
+  return typeof document !== "undefined" && document.documentElement.hasAttribute("data-mac");
+}
+
 /** "⌘" on Apple platforms, "Ctrl" elsewhere. */
 export function modLabel(): string {
   return isApple() ? "⌘" : "Ctrl";

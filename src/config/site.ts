@@ -9,7 +9,8 @@ export const INKOUT_URL =
   "https://chromewebstore.google.com/detail/inkout/gpfigaeaccefnlcjeinncpiegbegghkg";
 /**
  * Reelbird, our free screen recorder for macOS. It takes the recording that
- * Shotcandy then styles. Mac only, so it is second to Inkout.
+ * Shotcandy then styles. Mac only, so it is second to Inkout and every link
+ * to it carries the `mac-only` class, which hides it on other systems.
  */
 export const REELBIRD_URL = "https://reelbird.app/";
 /** ShipTiffin, our hosting product, sponsors the project. */

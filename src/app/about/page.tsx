@@ -241,7 +241,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="wrap" style={{ paddingBottom: 72 }} id="reelbird">
+        <section className="wrap mac-only" style={{ paddingBottom: 72 }} id="reelbird">
           <div className="promo">
             <div style={{ position: "relative", zIndex: 1 }}>
               <span className="eyebrow">

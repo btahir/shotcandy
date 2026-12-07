@@ -1077,7 +1077,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
           </a>
           <a
             role="menuitem"
-            className="menu-item"
+            className="menu-item mac-only"
             href={REELBIRD_URL}
             target="_blank"
             rel="noopener"

@@ -121,7 +121,7 @@ import { sprinkle } from "@/lib/sprinkles";
 import { track } from "@/lib/analytics";
 import { HANDOFF_NAMES_KEY, parseHandoff } from "@/lib/handoff";
 import type { LayoutId } from "@/engine/scene/types";
-import { prefersReducedMotion } from "@/lib/platform";
+import { isMacDesktop, prefersReducedMotion } from "@/lib/platform";
 import { VideoPreview } from "./video-preview";
 import { type Mode, initialCodeScene, initialPostScene, modeForScene } from "./modes";
 import { APPSTORE_SET_KEY, SetController } from "./appstore";
@@ -2118,13 +2118,17 @@ export class EditorApp {
         detail: `${r.duration.toFixed(1)} s · ${r.width} × ${r.height} · ${r.fps} fps · ${formatBytes(r.blob.size)}${r.warnings?.length ? `. ${r.warnings.join(" ")}` : ""}`,
         thumb: await this.posterUrl(scene),
         duration: 4200,
-        action: {
-          label: "Record with Reelbird",
-          run: () => {
-            track("reelbird-click", { from: "video-export" });
-            window.open(REELBIRD_URL, "_blank", "noopener");
-          },
-        },
+        ...(isMacDesktop()
+          ? {
+              action: {
+                label: "Record with Reelbird",
+                run: () => {
+                  track("reelbird-click", { from: "video-export" });
+                  window.open(REELBIRD_URL, "_blank", "noopener");
+                },
+              },
+            }
+          : {}),
       });
       this.announce(`Saved ${name}`);
     } catch (e) {

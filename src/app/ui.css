@@ -3243,3 +3243,8 @@
     animation: none !important;
   }
 }
+
+/* Links to Mac-only apps (Reelbird). The inline head script sets data-mac on a Mac. */
+html:not([data-mac]) .mac-only {
+  display: none !important;
+}

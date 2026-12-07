@@ -115,6 +115,7 @@ export function SiteFooter() {
             Inkout: hide private info
           </a>
           <a
+            className="mac-only"
             href={REELBIRD_URL}
             target="_blank"
             rel="noopener"
