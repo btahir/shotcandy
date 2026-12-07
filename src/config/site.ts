@@ -5,6 +5,8 @@
  * Shotcandy then styles, so it's the one outside link we promote.
  */
 export const REELBIRD_URL = "https://reelbird.app/";
+/** ShipTiffin, our hosting product, sponsors the project. */
+export const SPONSOR_URL = "https://shiptiffin.com/";
 export const GITHUB_URL = "https://github.com/btahir/shotcandy";
 /** Canonical origin for metadata, sitemap and robots (update when the domain is known). */
 export const SITE_URL = "https://shotcandy.app";

@@ -259,6 +259,23 @@
   .footer .brand .word {
     font-size: 18px;
   }
+  .footer .sponsor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--sc-line);
+  }
+  .footer .sponsor a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    color: var(--sc-ink);
+    font-weight: 700;
+  }
   .footer .theme-row {
     display: flex;
     gap: 8px;

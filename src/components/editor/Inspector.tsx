@@ -20,7 +20,7 @@ import {
   layoutScene,
   resolveFrame,
 } from "@/engine";
-import { REELBIRD_URL } from "@/config/site";
+import { REELBIRD_URL, SPONSOR_URL } from "@/config/site";
 import { fillToCss } from "@/lib/fill-css";
 import { Icon, type IconName } from "../icons";
 import { ColorPicker } from "../ui/ColorPicker";
@@ -1450,6 +1450,19 @@ export function Inspector() {
               data-umami-event-from="inspector"
             >
               <Icon name="film" size="xs" /> Screen recorder
+            </a>
+          </div>
+          <div className="foot-note">
+            Sponsored by
+            <a
+              href={SPONSOR_URL}
+              target="_blank"
+              rel="noopener"
+              data-umami-event="sponsor"
+              data-umami-event-from="inspector"
+            >
+              <img src="/shiptiffin.svg" alt="" width={14} height={14} />
+              ShipTiffin
             </a>
           </div>
         </div>

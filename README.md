@@ -291,6 +291,10 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 
 Shotcandy styles screenshots and recordings you already have. To make the recording, try [Reelbird](https://reelbird.app/), a free, open-source screen recorder for macOS from the same maker: stop recording and a share link is already on your clipboard.
 
+## Sponsor
+
+Shotcandy is sponsored by [ShipTiffin](https://shiptiffin.com).
+
 ## License
 
 [MIT](LICENSE) © 2026 Bilal Tahir

@@ -1,6 +1,6 @@
 /** Shared chrome for content pages: nav (with Tools menu) and footer. */
 import Link from "next/link";
-import { COMPARE_PAGES, GITHUB_URL, REELBIRD_URL, TOOL_PAGES } from "@/config/site";
+import { COMPARE_PAGES, GITHUB_URL, REELBIRD_URL, SPONSOR_URL, TOOL_PAGES } from "@/config/site";
 import { Icon, LogoMark } from "../icons";
 import { ThemeToggle, ToolsMenu } from "./SiteClient";
 
@@ -114,6 +114,21 @@ export function SiteFooter() {
             No accounts, no uploads. Your images stay on your device.
           </p>
         </div>
+      </div>
+      <div className="wrap">
+        <p className="sponsor">
+          Sponsored by
+          <a
+            href={SPONSOR_URL}
+            target="_blank"
+            rel="noopener"
+            data-umami-event="sponsor"
+            data-umami-event-from="footer"
+          >
+            <img src="/shiptiffin.svg" alt="" width={20} height={20} />
+            ShipTiffin
+          </a>
+        </p>
       </div>
     </footer>
   );
