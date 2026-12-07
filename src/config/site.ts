@@ -13,6 +13,11 @@ export const INKOUT_URL =
  * to it carries the `mac-only` class, which hides it on other systems.
  */
 export const REELBIRD_URL = "https://reelbird.app/";
+/**
+ * Shorts Generator, our AI video maker. It takes the video-export toast button
+ * for visitors who are not on a Mac, where the Reelbird button cannot show.
+ */
+export const SHORTS_GENERATOR_URL = "https://www.shortsgenerator.com/";
 /** ShipTiffin, our hosting product, sponsors the project. */
 export const SPONSOR_URL = "https://shiptiffin.com/";
 export const GITHUB_URL = "https://github.com/btahir/shotcandy";

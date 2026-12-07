@@ -112,7 +112,7 @@ import {
 } from "@/engine/batch/batch";
 import { type PickedFile, fileKind } from "@/engine/input/files";
 import { planImport } from "@/engine/batch/plan";
-import { APP_VERSION, REELBIRD_URL } from "@/config/site";
+import { APP_VERSION, REELBIRD_URL, SHORTS_GENERATOR_URL } from "@/config/site";
 import { loadCanvasFonts, registerBrandFonts } from "@/lib/fonts";
 import { GHOST_H, GHOST_ID, GHOST_W, loadGhost } from "@/lib/ghost";
 import { createStore, type Store } from "@/lib/store";
@@ -2118,17 +2118,21 @@ export class EditorApp {
         detail: `${r.duration.toFixed(1)} s · ${r.width} × ${r.height} · ${r.fps} fps · ${formatBytes(r.blob.size)}${r.warnings?.length ? `. ${r.warnings.join(" ")}` : ""}`,
         thumb: await this.posterUrl(scene),
         duration: 4200,
-        ...(isMacDesktop()
+        action: isMacDesktop()
           ? {
-              action: {
-                label: "Record with Reelbird",
-                run: () => {
-                  track("reelbird-click", { from: "video-export" });
-                  window.open(REELBIRD_URL, "_blank", "noopener");
-                },
+              label: "Record with Reelbird",
+              run: () => {
+                track("reelbird-click", { from: "video-export" });
+                window.open(REELBIRD_URL, "_blank", "noopener");
               },
             }
-          : {}),
+          : {
+              label: "Try Shorts Generator",
+              run: () => {
+                track("shortsgenerator-click", { from: "video-export" });
+                window.open(SHORTS_GENERATOR_URL, "_blank", "noopener");
+              },
+            },
       });
       this.announce(`Saved ${name}`);
     } catch (e) {
