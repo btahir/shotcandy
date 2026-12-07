@@ -1,6 +1,13 @@
 /** Shared chrome for content pages: nav (with Tools menu) and footer. */
 import Link from "next/link";
-import { COMPARE_PAGES, GITHUB_URL, REELBIRD_URL, SPONSOR_URL, TOOL_PAGES } from "@/config/site";
+import {
+  COMPARE_PAGES,
+  GITHUB_URL,
+  INKOUT_URL,
+  REELBIRD_URL,
+  SPONSOR_URL,
+  TOOL_PAGES,
+} from "@/config/site";
 import { Icon, LogoMark } from "../icons";
 import { ThemeToggle, ToolsMenu } from "./SiteClient";
 
@@ -30,14 +37,14 @@ export function SiteNav({ active }: { active?: "about" | "tools" | "editor" }) {
       <div className="spacer" />
       <a
         className="promo-link"
-        href={REELBIRD_URL}
+        href={INKOUT_URL}
         target="_blank"
         rel="noopener"
-        aria-label="Reelbird, our free screen recorder"
-        data-umami-event="reelbird-click"
+        aria-label="Inkout, our Chrome extension that hides private info before you share your screen"
+        data-umami-event="inkout-click"
         data-umami-event-from="nav"
       >
-        <Icon name="film" /> <span className="promo-text">Screen recorder</span>
+        <Icon name="lock" /> <span className="promo-text">Hide private info</span>
       </a>
       <Link
         className="btn btn-primary btn-sm"
@@ -98,10 +105,19 @@ export function SiteFooter() {
             Changelog
           </a>
           <a
-            href={REELBIRD_URL}
+            href={INKOUT_URL}
             target="_blank"
             rel="noopener"
             style={{ color: "var(--sc-accent-text)", fontWeight: 700 }}
+            data-umami-event="inkout-click"
+            data-umami-event-from="footer"
+          >
+            Inkout: hide private info
+          </a>
+          <a
+            href={REELBIRD_URL}
+            target="_blank"
+            rel="noopener"
             data-umami-event="reelbird-click"
             data-umami-event-from="footer"
           >

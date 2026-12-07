@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/ToolLanding";
+import { INKOUT_URL } from "@/config/site";
 
 const DESC =
   "Blur, pixelate or cover emails, names and numbers with a solid box before you share a screenshot. Runs in your browser; nothing is uploaded.";
@@ -165,6 +166,28 @@ const d: ToolPageData = {
             file.
           </p>
         </>
+      ),
+    },
+    {
+      id: "inkout",
+      title: "Sharing your screen live, not a screenshot?",
+      body: (
+        <p>
+          A blur box fixes one image. On a call or in a recording the page keeps moving, so the
+          private part has to be hidden in the page itself.{" "}
+          <a
+            href={INKOUT_URL}
+            target="_blank"
+            rel="noopener"
+            data-umami-event="inkout-click"
+            data-umami-event-from="redact-page"
+          >
+            Inkout
+          </a>
+          , our Chrome extension, masks emails, card numbers, amounts and anything you pick before
+          you share your screen. It saves the masks per site, so they are in place every time the
+          page loads.
+        </p>
       ),
     },
     {

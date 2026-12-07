@@ -13,7 +13,7 @@ import {
   maxExportScale,
   rotateSize,
 } from "@/engine";
-import { GITHUB_URL, REELBIRD_URL } from "@/config/site";
+import { GITHUB_URL, INKOUT_URL, REELBIRD_URL } from "@/config/site";
 import { useModKey } from "@/lib/platform";
 import { setTheme, useThemePref } from "@/lib/theme";
 import { Icon, LogoMark } from "../icons";
@@ -1065,15 +1065,26 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
           <a
             role="menuitem"
             className="menu-item"
-            href={REELBIRD_URL}
+            href={INKOUT_URL}
             target="_blank"
             rel="noopener"
             style={{ color: "var(--sc-accent-text)", fontWeight: 700 }}
+            data-umami-event="inkout-click"
+            data-umami-event-from="menu"
+          >
+            <Icon name="lock" size="sm" style={{ color: "var(--sc-accent-text)" }} /> Hide private
+            info with Inkout
+          </a>
+          <a
+            role="menuitem"
+            className="menu-item"
+            href={REELBIRD_URL}
+            target="_blank"
+            rel="noopener"
             data-umami-event="reelbird-click"
             data-umami-event-from="menu"
           >
-            <Icon name="film" size="sm" style={{ color: "var(--sc-accent-text)" }} /> Record your
-            screen with Reelbird
+            <Icon name="film" size="sm" /> Record your screen with Reelbird
           </a>
         </div>
       </div>

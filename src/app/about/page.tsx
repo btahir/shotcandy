@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { SiteFooter, SiteNav } from "@/components/site/Site";
 import { Breadcrumbs, pageMetadata } from "@/components/site/ToolLanding";
-import { CHANGELOG_URL, CREATOR, GITHUB_URL, REELBIRD_URL } from "@/config/site";
+import { CHANGELOG_URL, CREATOR, GITHUB_URL, INKOUT_URL, REELBIRD_URL } from "@/config/site";
 import { STYLE_PRESETS } from "@/engine/presets/styles";
 import { CODE_LANGUAGE_COUNT, jsonLd, webPageGraph } from "@/lib/jsonld";
 
@@ -194,6 +194,49 @@ export default function AboutPage() {
                 MIT licensed. Read the code, run it yourself, fork it, or send a pull request. Built
                 with Next.js and a small canvas renderer.
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap" style={{ paddingBottom: 32 }} id="inkout">
+          <div className="promo">
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <span className="eyebrow">
+                <span className="dot">
+                  <Icon name="lock" size="xs" />
+                </span>{" "}
+                From the same maker
+              </span>
+              <h2 className="h2" style={{ marginTop: 16 }}>
+                Sharing your screen live?
+              </h2>
+              <p className="body-copy" style={{ marginTop: 12, maxWidth: 480 }}>
+                Inkout is our Chrome extension that masks emails, card numbers, amounts and anything
+                you pick on a page before you share your screen, record or take a screenshot. The
+                masks are saved per site and are in place the moment the page loads.
+              </p>
+              <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap" }}>
+                <a
+                  className="btn btn-primary btn-xl"
+                  href={INKOUT_URL}
+                  target="_blank"
+                  rel="noopener"
+                  data-umami-event="inkout-click"
+                  data-umami-event-from="about"
+                >
+                  <Icon name="lock" /> Add Inkout to Chrome
+                </a>
+              </div>
+            </div>
+            <div className="jar-illo">
+              <img
+                src="/inkout-icon.png"
+                alt=""
+                width={128}
+                height={128}
+                loading="lazy"
+                style={{ width: 128, height: 128 }}
+              />
             </div>
           </div>
         </section>

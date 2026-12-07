@@ -287,6 +287,10 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
 - Built with [Next.js](https://nextjs.org), [React](https://react.dev) and [Tailwind CSS](https://tailwindcss.com) (all MIT).
 - The logo, wallpapers, frames, sample screenshots and launch media are original work, released under this project's MIT license. The sample apps and people in them are made up.
 
+## Hiding private info on a live screen
+
+A blur box fixes one screenshot. To hide private info on a page while you share your screen or record, try [Inkout](https://chromewebstore.google.com/detail/inkout/gpfigaeaccefnlcjeinncpiegbegghkg), a Chrome extension from the same maker.
+
 ## Recording your screen
 
 Shotcandy styles screenshots and recordings you already have. To make the recording, try [Reelbird](https://reelbird.app/), a free, open-source screen recorder for macOS from the same maker: stop recording and a share link is already on your clipboard.

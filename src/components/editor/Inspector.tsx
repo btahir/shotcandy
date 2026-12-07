@@ -20,7 +20,7 @@ import {
   layoutScene,
   resolveFrame,
 } from "@/engine";
-import { REELBIRD_URL, SPONSOR_URL } from "@/config/site";
+import { INKOUT_URL, SPONSOR_URL } from "@/config/site";
 import { fillToCss } from "@/lib/fill-css";
 import { Icon, type IconName } from "../icons";
 import { ColorPicker } from "../ui/ColorPicker";
@@ -1443,13 +1443,14 @@ export function Inspector() {
           <div className="foot-note">
             Free and open source ·{" "}
             <a
-              href={REELBIRD_URL}
+              href={INKOUT_URL}
               target="_blank"
               rel="noopener"
-              data-umami-event="reelbird-click"
+              aria-label="Inkout, our Chrome extension that hides private info before you share your screen"
+              data-umami-event="inkout-click"
               data-umami-event-from="inspector"
             >
-              <Icon name="film" size="xs" /> Screen recorder
+              <Icon name="lock" size="xs" /> Hide private info with Inkout
             </a>
           </div>
           <div className="foot-note">

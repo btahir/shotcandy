@@ -1,8 +1,15 @@
 /** Site-wide constants. */
 
 /**
+ * Inkout, our Chrome extension that hides private info on a page before you
+ * share your screen. It is the lead outside link: anyone about to share a
+ * screenshot is its user, on any desktop OS.
+ */
+export const INKOUT_URL =
+  "https://chromewebstore.google.com/detail/inkout/gpfigaeaccefnlcjeinncpiegbegghkg";
+/**
  * Reelbird, our free screen recorder for macOS. It takes the recording that
- * Shotcandy then styles, so it's the one outside link we promote.
+ * Shotcandy then styles. Mac only, so it is second to Inkout.
  */
 export const REELBIRD_URL = "https://reelbird.app/";
 /** ShipTiffin, our hosting product, sponsors the project. */
