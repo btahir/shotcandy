@@ -258,12 +258,12 @@ export function MotionExportPanel({ onDone }: { onDone?: () => void }) {
       {gif && est !== null && (
         <div className="motion-fit">
           {est <= GIF_TARGET ? (
-            <span className="fit-badge fits" data-testid="gif-fit">
+            <span className="fit-badge fit-badge--fits" data-testid="gif-fit">
               <Icon name="check" size="xs" /> Under 5 MB: fine for a README or a post
             </span>
           ) : (
             <>
-              <span className="fit-badge over" data-testid="gif-fit">
+              <span className="fit-badge fit-badge--over" data-testid="gif-fit">
                 <Icon name="alert" size="xs" /> Over 5 MB. MP4 is about ten times smaller.
               </span>
               <span className="guard-acts">
