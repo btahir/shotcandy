@@ -554,7 +554,7 @@ function MobileExport() {
               </div>
               {verdict.kind !== "none" && (
                 <div className="why">
-                  <span className={`fit-badge ${verdict.kind}`}>
+                  <span className={`fit-badge fit-badge--${verdict.kind}`}>
                     <Icon name={verdict.kind === "fits" ? "check" : "alert"} size="xs" />
                     {verdict.label}
                   </span>

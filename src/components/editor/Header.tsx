@@ -507,7 +507,7 @@ export function useExportPlan(copy = false) {
 function FitBadge({ verdict }: { verdict: FitVerdict }) {
   if (verdict.kind === "none") return null;
   return (
-    <span className={`fit-badge ${verdict.kind}`} data-testid="fit-badge">
+    <span className={`fit-badge fit-badge--${verdict.kind}`} data-testid="fit-badge">
       <Icon name={verdict.kind === "fits" ? "check" : "alert"} size="xs" />
       {verdict.label}
     </span>
@@ -632,7 +632,7 @@ export function ExportPanel({
           {verdict.kind !== "none" ? (
             <FitBadge verdict={verdict} />
           ) : heavy ? (
-            <span className="fit-badge switch">
+            <span className="fit-badge fit-badge--switch">
               <Icon name="alert" size="xs" /> Over 5 MB: pick X or LinkedIn to fit
             </span>
           ) : (
@@ -649,7 +649,7 @@ export function ExportPanel({
         </div>
         {ratioBad && dest.ratio && (
           <div className="why">
-            <span className="fit-badge switch">
+            <span className="fit-badge fit-badge--switch">
               <Icon name="alert" size="xs" /> {dest.label} crops this shape
             </span>
             <button
