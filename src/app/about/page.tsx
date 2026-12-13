@@ -192,7 +192,7 @@ export default function AboutPage() {
               <h2 className="h3">Open source</h2>
               <p className="body-copy">
                 MIT licensed. Read the code, run it yourself, fork it, or send a pull request. Built
-                with Next.js and a small canvas renderer.
+                with Next.js and its own canvas renderer.
               </p>
             </div>
           </div>
