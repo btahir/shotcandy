@@ -98,15 +98,16 @@ test("exports a ZIP of exact-size PNGs without alpha", async ({ page }) => {
     const b = await (await fetch("/samples/sample-tablet-reader.webp")).blob();
     for (let i = 0; i < 5; i++) await app.sets.setSlideImage(i, b);
   });
+  await page.getByTestId("export").click();
   const [dl] = await Promise.all([
     page.waitForEvent("download", { timeout: 90_000 }),
-    page.getByTestId("export").click(),
+    page.getByTestId("export-zip").click(),
   ]);
   expect(dl.suggestedFilename()).toBe("shotcandy-appstore-ipad-13.zip");
   const files = unzipSync(new Uint8Array(readFileSync(await dl.path())));
   const names = Object.keys(files).sort();
   expect(names).toHaveLength(5);
-  expect(names[0]).toMatch(/^shotcandy-appstore-ipad-13\/01-.*\.png$/);
+  expect(names[0]).toMatch(/^shotcandy-appstore-ipad-13\/01\.png$/);
   for (const n of names) {
     const png = PNG.sync.read(Buffer.from(files[n]!));
     expect([png.width, png.height, png.colorType]).toEqual([2064, 2752, 2]);

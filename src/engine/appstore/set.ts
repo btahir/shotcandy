@@ -85,6 +85,19 @@ const HEADLINES: [string, string][] = [
   ["Private by design", "Your data stays on your phone"],
 ];
 
+export const EXTRA_COPY = {
+  headline: "Another reason to love it",
+  subhead: "Say it in a few words",
+};
+
+/** Match each field independently, even after reordering or duplicating slides. */
+export function sampleCopy(field: "headline" | "subhead", value: string): boolean {
+  return (
+    value === EXTRA_COPY[field] ||
+    HEADLINES.some((pair) => pair[field === "headline" ? 0 : 1] === value)
+  );
+}
+
 export function createSet(slides = 5): AppStoreSet {
   return {
     version: 1,

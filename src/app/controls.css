@@ -682,6 +682,63 @@
   .warn-text {
     color: var(--sc-warning);
   }
+  .popover .set-review {
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+  }
+  .review-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 12px 0 6px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .review-list {
+    max-height: clamp(155px, 100dvh - 460px, 440px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 3px;
+  }
+  .review-row {
+    display: grid;
+    gap: 6px;
+    padding: 10px 0;
+    border-top: 1px solid var(--sc-line);
+    color: var(--sc-ink-2);
+    font-size: 12px;
+  }
+  .review-row .input {
+    height: auto;
+    padding: 8px;
+  }
+  .review-row .input span {
+    width: 58px;
+    font-size: 12px;
+    color: var(--sc-ink-2);
+  }
+  .review-row small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sc-ink);
+  }
+  .review-row .input textarea {
+    resize: vertical;
+    line-height: 20px;
+    field-sizing: content;
+    min-height: 20px;
+    max-height: 120px;
+  }
+  .m-export .review-row .input textarea {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .set-empty > span {
+    flex: 1;
+  }
   .set-empty .set-empty-seg {
     margin-top: 6px;
   }

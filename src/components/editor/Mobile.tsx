@@ -433,6 +433,9 @@ function MobileExport() {
   const batch = useBatch();
   const exporting = useStore(app.batch.ui, (s) => s.exporting);
   const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (open) app.batch.reviewed();
+  }, [app, open]);
   const sheetRef = useRef<HTMLElement>(null);
   // Esc closes the sheet wherever focus is; focus moves into it when it opens.
   useEffect(() => {

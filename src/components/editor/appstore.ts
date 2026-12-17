@@ -25,6 +25,8 @@ import {
   setCanvasSize,
   slideScene,
 } from "@/engine";
+import { EXTRA_COPY, sampleCopy } from "@/engine/appstore/set";
+import { SetMetrics } from "@/lib/analytics";
 import { createStore, type Store } from "@/lib/store";
 import type { EditorApp } from "./app";
 
@@ -53,6 +55,7 @@ const KEY = APPSTORE_SET_KEY;
 
 export class SetController {
   readonly state: Store<SetState>;
+  metrics = new SetMetrics("appstore");
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly app: EditorApp) {
@@ -75,6 +78,7 @@ export class SetController {
   /** Restore the saved set (once), returning its template scene if there was one. */
   async restore(): Promise<Scene | null> {
     if (this.state.get().loaded) return null;
+    const initial = this.set;
     this.state.set({ loaded: true });
     const db = this.app.db;
     if (!db) return null;
@@ -83,11 +87,92 @@ export class SetController {
       if (!saved) return null;
       const set = normalizeSet(saved.set);
       for (const id of set.slides.map((s) => s.assetId)) if (id) await this.app.loadStoredAsset(id);
+      if (this.set !== initial) return null;
       this.state.set({ set, selected: 0 });
       return saved.template ? normalizeScene(saved.template).scene : null;
     } catch {
       return null;
     }
+  }
+
+  /** Reuse local assets, in rail order. Leave the original batch and its history intact. */
+  async fromBatch(): Promise<void> {
+    const app = this.app;
+    const batch = app.batch.batch;
+    if (!batch || app.batch.importing || this.state.get().packing) return;
+    const items =
+      batch.selected.length > 1
+        ? batch.items.filter((item) => batch.selected.includes(item.id))
+        : batch.items;
+    if (items.length > SET_MAX_SLIDES) return;
+    // Reusing a raw asset must never strip redactions or expose covered content.
+    if (
+      items.some((item) => item.annotations.length || (item.layout && item.layout.id !== "single"))
+    ) {
+      app.toast({
+        kind: "info",
+        title: "Keep your edits visible",
+        detail:
+          "Export marked or multi-screen designs first, then use those finished images in App Store mode.",
+        prose: true,
+        duration: 7000,
+      });
+      return;
+    }
+    await app.batch.ready();
+    const saved =
+      !this.state.get().loaded && app.db ? await app.db.settings.get(KEY).catch(() => true) : false;
+    if (app.batch.batch !== batch || app.disposed) return;
+    if (items.some(({ content }) => !content.assetId || !app.library.has(content.assetId))) {
+      app.toast({
+        kind: "error",
+        title: "A screenshot is unavailable",
+        detail: "Add it again before making a set.",
+        prose: true,
+      });
+      return;
+    }
+    if (
+      (saved ||
+        this.set.slides.some(
+          (s) =>
+            s.assetId || !sampleCopy("headline", s.headline) || !sampleCopy("subhead", s.subhead),
+        )) &&
+      !window.confirm(
+        "Replace your existing App Store slides and text with this batch? Your screenshot batch stays intact.",
+      )
+    )
+      return;
+
+    const fresh = createSet(Math.max(5, items.length));
+    items.forEach(({ content }, i) => {
+      fresh.slides[i]!.assetId = content.assetId;
+      if (content.crop) fresh.slides[i]!.crop = content.crop;
+    });
+    this.state.set({ loaded: true });
+    for (const toast of app.ui.get().toasts) app.dismissToast(toast.id);
+    app.setMode("appstore");
+    this.metrics = new SetMetrics("appstore");
+    this.commit({ ...this.set, slides: fresh.slides }, 0);
+    this.metrics.record(
+      "started",
+      fresh.slides.map((s) => s.assetId),
+    );
+    this.review();
+  }
+
+  review(): void {
+    if (window.matchMedia("(max-width: 767px)").matches) this.app.ui.set({ mobileExport: true });
+    else this.app.ui.set({ popover: "export" });
+  }
+
+  clearSamples(): void {
+    const slides = this.set.slides.map((s) => ({
+      ...s,
+      headline: sampleCopy("headline", s.headline) ? "" : s.headline,
+      subhead: sampleCopy("subhead", s.subhead) ? "" : s.subhead,
+    }));
+    this.update({ slides });
   }
 
   private commit(set: AppStoreSet, selected = this.selected): void {
@@ -99,10 +184,11 @@ export class SetController {
 
   scheduleSave(): void {
     if (this.saveTimer) clearTimeout(this.saveTimer);
+    const db = this.app.db;
+    if (!db || this.app.ui.get().mode !== "appstore") return;
+    const snapshot = { set: this.set, template: this.app.scene };
     this.saveTimer = setTimeout(() => {
-      const db = this.app.db;
-      if (!db || this.app.ui.get().mode !== "appstore") return;
-      void db.settings.set(KEY, { set: this.set, template: this.app.scene }).catch(() => undefined);
+      void db.settings.set(KEY, snapshot).catch(() => undefined);
     }, 500);
   }
 
@@ -142,8 +228,7 @@ export class SetController {
       ...this.set.slides,
       {
         id: newSlideId("a"),
-        headline: "Another reason to love it",
-        subhead: "Say it in a few words",
+        ...EXTRA_COPY,
         assetId: null,
       },
     ];
@@ -183,7 +268,12 @@ export class SetController {
     try {
       const img = await importImage(blob);
       this.app.adoptImportedAsset(img);
+      if (!this.set.slides.some((s) => s.assetId)) this.metrics = new SetMetrics("appstore");
       this.updateSlide(i, { assetId: img.id });
+      this.metrics.record(
+        "started",
+        this.set.slides.map((s) => s.assetId),
+      );
       this.app.announce(`Screenshot added to slide ${i + 1}`);
     } catch (e) {
       this.app.importFailed(e);
@@ -249,9 +339,10 @@ export class SetController {
   async slideFile(
     i: number,
     format: "png" | "jpeg" = "png",
+    set = this.set,
+    template = this.app.scene,
   ): Promise<{ blob: Blob; name: string }> {
-    const set = this.set;
-    const scene = this.slideScene(i);
+    const scene = slideScene(set, template, i, this.app.resolver);
     const r = await this.app.exporter.export(
       scene,
       this.app.library.exportAssets(sceneAssetIds(scene)),
@@ -272,7 +363,8 @@ export class SetController {
       );
       blob = new Blob([data as Uint8Array<ArrayBuffer>], { type: "image/png" });
     }
-    const s = slug(set.slides[i]!.headline);
+    const headline = set.slides[i]!.headline;
+    const s = sampleCopy("headline", headline) ? "" : slug(headline);
     const name = `${String(i + 1).padStart(2, "0")}${s ? `-${s}` : ""}.${format === "jpeg" ? "jpg" : "png"}`;
     return { blob, name };
   }
@@ -286,13 +378,13 @@ export class SetController {
         canShare?: (d: ShareData) => boolean;
         share?: (d: ShareData) => Promise<void>;
       };
-      if (typeof nav.share === "function" && nav.canShare?.({ files: [file] })) {
-        try {
+      try {
+        if (typeof nav.share === "function" && nav.canShare?.({ files: [file] })) {
           await nav.share({ files: [file], title: "App Store screenshot" });
           return;
-        } catch (e) {
-          if ((e as Error).name === "AbortError") return;
         }
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
       }
       this.app.downloadFile(blob, file.name);
       const size = setCanvasSize(this.set);
@@ -321,6 +413,8 @@ export class SetController {
   ): Promise<void> {
     if (this.state.get().packing) return;
     const set = this.set;
+    const template = this.app.scene;
+    const metrics = this.metrics;
     const empty = new Set(this.emptySlides(set));
     const indices = set.slides.map((_, i) => i).filter((i) => opts.includeEmpty || !empty.has(i));
     if (!indices.length) {
@@ -342,7 +436,7 @@ export class SetController {
       );
       const files: { name: string; data: Uint8Array }[] = [];
       for (let k = 0; k < total; k++) {
-        const { blob, name } = await this.slideFile(indices[k]!, format);
+        const { blob, name } = await this.slideFile(indices[k]!, format, set, template);
         files.push({ name: `${folder}/${name}`, data: new Uint8Array(await blob.arrayBuffer()) });
         this.state.set({ packing: { done: k + 1, total } });
         await new Promise((res) => setTimeout(res, 0));
@@ -350,6 +444,11 @@ export class SetController {
       const zip = pack.zipFiles(files);
       const blob = new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" });
       this.app.downloadFile(blob, `${folder}.zip`);
+      metrics.record(
+        "exported",
+        indices.filter((i) => !empty.has(i)).map((i) => set.slides[i]!.assetId),
+        "zip",
+      );
       const skipped = set.slides.length - total;
       this.app.toast({
         kind: "info",

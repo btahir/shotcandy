@@ -2524,8 +2524,7 @@ export class EditorApp {
   /** The Export button: the motion clip when motion export is chosen, else the image. */
   async download(anchor?: Element | null): Promise<void> {
     if (!this.ui.get().hasContent) return this.nothingYet("export");
-    if (this.ui.get().mode === "appstore")
-      return this.sets.exportZip(this.ui.get().exportSettings.format === "jpeg" ? "jpeg" : "png");
+    if (this.ui.get().mode === "appstore") return this.sets.review();
     if (this.ui.get().exportSettings.kind === "motion" && this.scene.animation)
       return this.exportMotion(anchor);
     if (this.ui.get().mode === "screenshot" && isBatch(this.store.getState().doc))
@@ -2827,7 +2826,8 @@ export class EditorApp {
     this.onDocChange();
     this.syncVideo();
     if (this.ui.get().mode === "appstore") {
-      this.sets.scheduleSave();
+      // During a mode switch the new scene arrives before the UI mode changes.
+      if (!this.docSync) this.sets.scheduleSave();
       return;
     }
     if (isBatch(this.store.getState().doc)) {

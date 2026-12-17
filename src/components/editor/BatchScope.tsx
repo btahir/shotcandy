@@ -5,6 +5,7 @@
  * from the shared style. Nothing here renders without a batch.
  */
 import type { ReactNode } from "react";
+import { SET_MAX_SLIDES } from "@/engine/appstore/set";
 import { activeIndex, customCount } from "@/engine/batch/batch";
 import { type OverrideGroup, GROUP_LABELS, overrideGroups } from "@/engine/batch/style";
 import { Icon } from "../icons";
@@ -22,11 +23,13 @@ export function useActiveGroups(): OverrideGroup[] {
 export function BatchScope() {
   const app = useApp();
   const batch = useBatch();
+  const importing = useBatchUi((s) => s.pending.length > 0 || app.batch.importing > 0);
   const scope = useBatchUi((s) => s.scope);
   if (!batch) return null;
   const n = batch.items.length;
   const k = batch.selected.length;
   const custom = customCount(batch);
+  const count = k > 1 ? k : n;
   return (
     <div className="bscope" data-testid="batch-scope">
       <Segmented
@@ -43,6 +46,21 @@ export function BatchScope() {
           },
         ]}
       />
+      {count <= SET_MAX_SLIDES ? (
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          style={{ marginTop: 8 }}
+          data-testid="batch-to-set"
+          disabled={importing}
+          onClick={() => void app.sets.fromBatch()}
+        >
+          Use {count}
+          {k > 1 ? " selected" : " images"} as an App Store set
+        </button>
+      ) : (
+        <p className="bscope-note">Select 2 to {SET_MAX_SLIDES} images to make an App Store set.</p>
+      )}
       {scope === "all" && custom > 0 && (
         <p className="bscope-note" data-testid="batch-custom-note">
           {custom === 1 ? "1 image has its" : `${custom} images have their`} own changes.{" "}

@@ -47,3 +47,35 @@ export function trackExports(app: Emitter): () => void {
   ];
   return () => offs.forEach((off) => off());
 }
+
+// Local content IDs of the bundled demo WebPs. These never leave the browser.
+// Matching bytes also excludes samples after a reload or a mode switch.
+const demos = new Set([
+  "img_e304b9a612df75490b298fc75e73d1b2",
+  "img_a9d5819ca89e9831803752b625fd86bd",
+  "img_77d5fe07de4c927eb125d170a62db34a",
+  "img_bc8f4a1a6292a9aa32b2ee92c67b0660",
+  "img_b5ea71f8f1093755a0b909f32895ba32",
+  "img_6739a8e8e1c3ac37b4933b669dea0171",
+  "img_5f230bcec67029dc95146d11e4f68ce8",
+  "img_d1f0e60637febda5e4e7b7d572d5696f",
+]);
+
+/** Once per working set in this editor session. Never send an identifier. */
+export class SetMetrics {
+  private seen = new Set<string>();
+
+  constructor(private readonly mode: "batch" | "appstore") {}
+
+  record(
+    stage: "started" | "reviewed" | "exported" | "share-requested",
+    assets: (string | null)[],
+    target?: "share" | "zip" | "folder",
+  ) {
+    const ids = assets.filter(Boolean);
+    if (!ids.length || ids.some((id) => id && demos.has(id))) return;
+    if (stage !== "share-requested" && this.seen.has(stage)) return;
+    this.seen.add(stage);
+    track(`set-${stage}`, { mode: this.mode, count: ids.length, ...(target ? { target } : {}) });
+  }
+}

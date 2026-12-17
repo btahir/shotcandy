@@ -45,6 +45,7 @@ import {
   selectItems,
   useStyleForAll,
 } from "@/engine/batch/batch";
+import { SetMetrics } from "@/lib/analytics";
 import { batchArchiveName, batchFileName, dedupeName } from "@/engine/batch/names";
 import { type Skipped, planImport, summarizeSkipped } from "@/engine/batch/plan";
 import { type OverrideGroup, GROUP_LABELS, overrideGroups } from "@/engine/batch/style";
@@ -182,6 +183,16 @@ function toCanvas(img: CanvasImageSource): HTMLCanvasElement {
 }
 
 export class BatchController {
+  metrics = new SetMetrics("batch");
+
+  reviewed(): void {
+    if (this.batch)
+      this.metrics.record(
+        "reviewed",
+        this.batch.items.map((item) => item.content.assetId),
+      );
+  }
+
   readonly ui: Store<BatchUi>;
   readonly decoder: ImportService | null;
   private readonly stored = new Map<string, Stored>();
@@ -400,6 +411,13 @@ export class BatchController {
       }));
     }
     const ms = Math.round(performance.now() - t0);
+    if (this.batch && added) {
+      if (!isBatch(doc)) this.metrics = new SetMetrics("batch");
+      this.metrics.record(
+        "started",
+        this.batch.items.map((item) => item.content.assetId),
+      );
+    }
     app.emit("batch-imported", { added, skipped: skipped.length, ms });
     this.scheduleMemory();
     if (!isBatch(this.doc)) app.afterImport();
@@ -978,9 +996,10 @@ export class BatchController {
 
   scheduleSave(): void {
     if (this.saveTimer) clearTimeout(this.saveTimer);
+    // The user may switch to App Store mode before the debounce finishes.
+    const b = this.batch;
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null;
-      const b = this.batch;
       const db = this.app.db;
       if (!b || !db) return;
       void db.settings.set(BATCH_KEY, { v: 1, batch: b }).catch(() => undefined);
@@ -1196,7 +1215,13 @@ export class BatchController {
     const zip = zipMod && target === "zip" ? new zipMod.ZipStream() : null;
     const files: File[] = [];
     const names: string[] = [];
+    const metrics = this.metrics;
+    const exported: (string | null)[] = [];
     const failed: FailedExport[] = [];
+    const complete = (actual: ExportTarget) => {
+      metrics.record("exported", exported, actual);
+      app.emit("batch-exported", { names, target: actual, failed: failed.map((f) => f.name) });
+    };
     const now = new Date();
     let cancelled = false;
     for (let k = 0; k < items.length; k++) {
@@ -1244,6 +1269,7 @@ export class BatchController {
           zip.add(name, new Uint8Array(await r.blob.arrayBuffer()), now);
         } else files.push(new File([r.blob], name, { type: r.mime }));
         names.push(name);
+        exported.push(item.content.assetId);
       } catch (e) {
         failed.push({
           id: item.id,
@@ -1298,7 +1324,9 @@ export class BatchController {
           app.downloadFile(await z.finish(), file);
           return file;
         };
-        const shared = await this.shareFiles(files);
+        const share = () =>
+          this.shareFiles(files, () => metrics.record("share-requested", exported, "share"));
+        const shared = await share();
         if (shared === "cancelled") return;
         if (shared === "blocked") {
           // Rendering outlasted the tap that asked for it, and the share sheet
@@ -1313,18 +1341,25 @@ export class BatchController {
             action: {
               label: "Share",
               run: () =>
-                void this.shareFiles(files).then(async (r) => {
-                  if (r === "unsupported" || r === "blocked") await zipAll();
-                  if (r !== "cancelled") app.announce(`Exported ${plural(files.length, "image")}`);
-                }),
+                void share()
+                  .then(async (r) => {
+                    if (r === "cancelled") return;
+                    if (r !== "shared") await zipAll();
+                    complete(r === "shared" ? "share" : "zip");
+                    app.announce(`Exported ${plural(files.length, "image")}`);
+                  })
+                  .catch(() => app.toast({ kind: "error", title: "Couldn't save the ZIP" })),
             },
           });
           app.announce(`${plural(files.length, "image")} ready. Use Share to save them.`);
           return;
         }
-        if (shared === "unsupported") where = await zipAll();
+        if (shared === "unsupported") {
+          where = await zipAll();
+          target = "zip";
+        }
       }
-      app.emit("batch-exported", { names, target, failed: failed.map((f) => f.name) });
+      complete(target);
       this.ui.set({ failed });
       if (failed.length) {
         app.toast({
@@ -1377,13 +1412,15 @@ export class BatchController {
 
   private async shareFiles(
     files: File[],
+    onRequest: () => void,
   ): Promise<"shared" | "cancelled" | "blocked" | "unsupported"> {
     const nav = navigator as Navigator & {
       canShare?: (d: ShareData) => boolean;
       share?: (d: ShareData) => Promise<void>;
     };
-    if (typeof nav.share !== "function" || !nav.canShare?.({ files })) return "unsupported";
     try {
+      if (typeof nav.share !== "function" || !nav.canShare?.({ files })) return "unsupported";
+      onRequest();
       await nav.share({ files, title: "Shotcandy images" });
       return "shared";
     } catch (e) {

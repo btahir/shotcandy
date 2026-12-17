@@ -141,7 +141,7 @@ const d: ToolPageData = {
             <b>Export all</b> renders the images one at a time with your export settings (PNG, JPEG
             or WebP, 1× to 4×) and streams them into a ZIP. In Chrome and Edge on a computer it can
             instead write them into a new Shotcandy folder inside a folder you pick. On a phone, it
-            hands the files to the share sheet.
+            opens the share sheet when available and downloads a ZIP if file sharing is unsupported.
           </p>
           <p>
             Every file keeps its original name: <code>login.png</code> comes out as{" "}
@@ -169,6 +169,19 @@ const d: ToolPageData = {
             anywhere, so it won&apos;t follow you to another device.
           </li>
         </ul>
+      ),
+    },
+    {
+      title: "Turn a batch into App Store screenshots",
+      body: (
+        <p>
+          Choose <b>Use images as an App Store set</b> to reuse up to ten screenshots in batch
+          order. For a larger batch, select two to ten first. The{" "}
+          <Link href="/app-store-screenshots/">App Store screenshot generator</Link> opens with your
+          screenshots and crops. Review the pixel size, edit or remove the sample text, and export
+          the filled slides as a ZIP. Switch back to Screenshot to keep editing your original batch.
+          For annotated or multi-screen designs, export the finished images first.
+        </p>
       ),
     },
     {
@@ -262,7 +275,7 @@ const d: ToolPageData = {
     ],
     [
       "Does it work on a phone?",
-      "Yes, with up to 30 images. Export all sends the files to your phone's share sheet, so you can save them to Photos or Files.",
+      "Yes, with up to 30 images. Export all opens the share sheet when available. If your phone can’t share the files, you get a ZIP instead.",
     ],
   ],
   related: [

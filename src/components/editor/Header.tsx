@@ -27,6 +27,7 @@ import { useBatch, useBatchUi } from "./batch-ui";
 import { useActiveGroups } from "./BatchScope";
 import { activeItem } from "@/engine/batch/batch";
 import { batchFileName } from "@/engine/batch/names";
+import { sampleCopy } from "@/engine/appstore/set";
 import { MotionExportPanel } from "./MotionExport";
 import { WatermarkToggle } from "./WatermarkToggle";
 import {
@@ -364,19 +365,35 @@ export function SetExportPanel({
   const set = useStore(app.sets.state, (s) => s.set);
   const selected = useStore(app.sets.state, (s) => s.selected);
   const packing = useStore(app.sets.state, (s) => s.packing);
-  useUi((s) => s.assetsVersion);
+  const assetsVersion = useUi((s) => s.assetsVersion);
   const [includeEmpty, setIncludeEmpty] = useState(false);
   const size = setCanvasSize(set);
   const fmt = settings.format === "jpeg" ? "jpeg" : "png";
   const empty = app.sets.emptySlides(set);
   const count = set.slides.length - (includeEmpty ? 0 : empty.length);
+  const filled = set.slides.length - empty.length;
+  const samples = set.slides.some(
+    (s) => sampleCopy("headline", s.headline) || sampleCopy("subhead", s.subhead),
+  );
+  useEffect(() => {
+    app.sets.metrics.record(
+      "reviewed",
+      set.slides.map((s) => (s.assetId && app.library.has(s.assetId) ? s.assetId : null)),
+    );
+  }, [app, set, assetsVersion]);
   return (
-    <div className="export-panel" data-testid="set-export">
+    <div className="export-panel set-review" data-testid="set-export">
       <div className="export-head">
-        {mobile ? <span /> : <h2>Export set</h2>}
-        <span className="mono muted" data-testid="set-export-count">
-          {count} × {size.width} × {size.height}
+        {!mobile && <h2>Review set</h2>}
+        <span className="mono muted">
+          <span data-testid="set-export-count">
+            {count} × {size.width} × {size.height}
+          </span>{" "}
+          px
         </span>
+        <button type="button" className="link quiet" onClick={onDone}>
+          Edit slides
+        </button>
       </div>
       <div className="sub">Format</div>
       <Segmented
@@ -388,9 +405,7 @@ export function SetExportPanel({
           { value: "jpeg", label: "JPEG" },
         ]}
       />
-      <p className="note">
-        Exact App Store Connect sizes, opaque, numbered in order. Upload up to 10 per device size.
-      </p>
+
       {empty.length > 0 && (
         <div className="warn-note set-empty" data-testid="set-empty" role="status">
           <Icon name="alert" size="sm" />
@@ -411,6 +426,49 @@ export function SetExportPanel({
           </span>
         </div>
       )}
+      <div className="review-summary">
+        <b>
+          {filled} filled · {includeEmpty ? 0 : empty.length} skipped
+        </b>
+        {samples && (
+          <button type="button" className="link" onClick={() => app.sets.clearSamples()}>
+            Remove sample text
+          </button>
+        )}
+      </div>
+      <div className="review-list" role="group" aria-label="Review slide text">
+        {set.slides.map((slide, i) => {
+          const missing = empty.includes(i);
+          return (
+            <div key={slide.id} className="review-row" data-testid="review-row">
+              <b>
+                Slide {i + 1} ·{" "}
+                {missing ? (includeEmpty ? "Export placeholder" : "Skipped") : "Will export"}
+              </b>
+              {(["headline", "subhead"] as const).map((field) => {
+                const label = field === "headline" ? "Headline" : "Subhead";
+                const sample = sampleCopy(field, slide[field]);
+                return (
+                  <label className="input" key={field}>
+                    <span>
+                      {label}
+                      {sample && <small>Sample</small>}
+                    </span>
+                    <textarea
+                      rows={1}
+                      aria-label={`Slide ${i + 1} ${field}`}
+                      placeholder={label}
+                      maxLength={field === "headline" ? 200 : 300}
+                      value={slide[field]}
+                      onChange={(e) => app.sets.updateSlide(i, { [field]: e.target.value })}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 8, marginTop: 14 }}>
         {mobile ? (
           <button
@@ -457,6 +515,7 @@ export function SetExportPanel({
 export function ExportPopover({ onDone }: { onDone?: () => void }) {
   const app = useApp();
   const mode = useUi((s) => s.mode);
+  useEffect(() => app.batch.reviewed(), [app]);
   const kind = useUi((s) => s.exportSettings.kind);
   const hasMotion = useScene((s) => !!s.scene.animation);
   const tab = kind === "motion" ? "motion" : "image";
@@ -1266,7 +1325,7 @@ export function Header() {
         onClose={() => app.ui.set({ popover: null })}
         label="Export options"
         align="end"
-        width={348}
+        width={mode === "appstore" ? 440 : 348}
       >
         {popover === "export" && <ExportPopover onDone={() => app.ui.set({ popover: null })} />}
       </Popover>

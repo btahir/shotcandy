@@ -56,8 +56,8 @@ const d: ToolPageData = {
       "Each slide has a headline and a subhead. Pick a style and it applies to every slide at once.",
     ],
     [
-      "Export the set",
-      "Choose the size and download every slide as a PNG in one ZIP, ready for App Store Connect.",
+      "Review the set and export",
+      "Choose a size and open Export. Check which slides will export, edit or remove the sample text, then download the ZIP.",
     ],
   ],
   examplesTitle: "Sets made in App Store mode",
@@ -164,6 +164,18 @@ const d: ToolPageData = {
       ),
     },
     {
+      title: "Which slides go into the ZIP?",
+      body: (
+        <p>
+          Add three screenshots to a five-slide set and the ZIP contains three files. Empty slides
+          are skipped by default. Review each headline and subhead together, or choose{" "}
+          <b>Remove sample text</b> to keep only your own words. Already using the{" "}
+          <Link href="/batch-screenshot-editor/">batch screenshot editor</Link>? Start a set from
+          there without picking the same files again.
+        </p>
+      ),
+    },
+    {
       title: "PNGs App Store Connect accepts",
       body: (
         <>
@@ -174,8 +186,8 @@ const d: ToolPageData = {
           </p>
           <p>
             Each slide is the exact pixel size of the preset. The ZIP names files by slide number
-            and headline, like <code>01-habits-that-actually-stick.png</code>, so they sort in the
-            order you upload them.
+            and your headline, like <code>01-plan-the-week.png</code> or <code>01.png</code> for a
+            blank or sample headline, so they sort in the order you upload them.
           </p>
         </>
       ),
