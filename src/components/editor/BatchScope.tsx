@@ -2,7 +2,7 @@
 /**
  * "One style, with exceptions": the inspector's scope switch (All 12 · This
  * image) and the marks on inspector groups where the image on stage differs
- * from the shared style. Nothing here renders without a batch.
+ * from the shared style. Single screenshots get a shortcut to App Store slides.
  */
 import type { ReactNode } from "react";
 import { SET_MAX_SLIDES } from "@/engine/appstore/set";
@@ -11,7 +11,7 @@ import { type OverrideGroup, GROUP_LABELS, overrideGroups } from "@/engine/batch
 import { Icon } from "../icons";
 import { Segmented } from "../ui/controls";
 import { useBatch, useBatchUi } from "./batch-ui";
-import { useApp } from "./context";
+import { useApp, useScene, useUi } from "./context";
 
 /** Groups the image on stage overrides (empty without a batch). */
 export function useActiveGroups(): OverrideGroup[] {
@@ -25,7 +25,25 @@ export function BatchScope() {
   const batch = useBatch();
   const importing = useBatchUi((s) => s.pending.length > 0 || app.batch.importing > 0);
   const scope = useBatchUi((s) => s.scope);
-  if (!batch) return null;
+  const ready = useUi((s) => s.dbReady && !s.importing);
+  const single = useUi((s) => s.mode === "screenshot" && s.hasContent);
+  const content = useScene((s) => s.scene.content);
+  if (!batch) {
+    if (!single || content.kind !== "image" || content.clip || !content.assetId) return null;
+    return (
+      <div className="bscope">
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          data-testid="single-to-set"
+          disabled={!ready || importing}
+          onClick={() => void app.sets.fromScreenshots()}
+        >
+          <Icon name="phones" size="sm" /> Make 5 App Store slides
+        </button>
+      </div>
+    );
+  }
   const n = batch.items.length;
   const k = batch.selected.length;
   const custom = customCount(batch);
@@ -52,8 +70,8 @@ export function BatchScope() {
           className="btn btn-secondary btn-block"
           style={{ marginTop: 8 }}
           data-testid="batch-to-set"
-          disabled={importing}
-          onClick={() => void app.sets.fromBatch()}
+          disabled={!ready || importing}
+          onClick={() => void app.sets.fromScreenshots()}
         >
           Use {count}
           {k > 1 ? " selected" : " images"} as an App Store set

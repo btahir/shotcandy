@@ -13,6 +13,8 @@ import {
   SET_MIN_SLIDES,
   applyStylePatch,
   createSet,
+  createSetTemplate,
+  isDark,
   deviceCrop,
   orientationMismatch,
   getSetStyle,
@@ -26,6 +28,7 @@ import {
   slideScene,
 } from "@/engine";
 import { EXTRA_COPY, sampleCopy } from "@/engine/appstore/set";
+import { fillTone } from "@/engine/layout/caption";
 import { SetMetrics } from "@/lib/analytics";
 import { createStore, type Store } from "@/lib/store";
 import type { EditorApp } from "./app";
@@ -55,7 +58,7 @@ const KEY = APPSTORE_SET_KEY;
 
 export class SetController {
   readonly state: Store<SetState>;
-  metrics = new SetMetrics("appstore");
+  metrics = new SetMetrics("appstore", "direct");
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly app: EditorApp) {
@@ -87,24 +90,42 @@ export class SetController {
       if (!saved) return null;
       const set = normalizeSet(saved.set);
       for (const id of set.slides.map((s) => s.assetId)) if (id) await this.app.loadStoredAsset(id);
+      const template = saved.template ? normalizeScene(saved.template).scene : null;
+      if (template) {
+        this.app.ensureBuiltins(template);
+        for (const id of sceneAssetIds(template, { includeBuiltin: false }))
+          await this.app.loadStoredAsset(id);
+      }
       if (this.set !== initial) return null;
+      this.metrics = new SetMetrics("appstore", "restored");
       this.state.set({ set, selected: 0 });
-      return saved.template ? normalizeScene(saved.template).scene : null;
+      return template;
     } catch {
       return null;
     }
   }
 
-  /** Reuse local assets, in rail order. Leave the original batch and its history intact. */
-  async fromBatch(): Promise<void> {
+  /** Seed editable slides with one design, or reuse a batch in rail order. */
+  async fromScreenshots(): Promise<void> {
     const app = this.app;
     const batch = app.batch.batch;
-    if (!batch || app.batch.importing || this.state.get().packing) return;
-    const items =
-      batch.selected.length > 1
+    const scene = app.scene;
+    const ui = app.ui.get();
+    if (
+      ui.mode !== "screenshot" ||
+      !ui.dbReady ||
+      ui.importing ||
+      app.batch.importing ||
+      this.state.get().packing
+    )
+      return;
+    if (scene.content.kind !== "image" || scene.content.clip) return;
+    const items = !batch
+      ? [{ content: scene.content, annotations: scene.annotations, layout: scene.layout }]
+      : batch.selected.length > 1
         ? batch.items.filter((item) => batch.selected.includes(item.id))
         : batch.items;
-    if (items.length > SET_MAX_SLIDES) return;
+    if (!items.length || items.length > SET_MAX_SLIDES) return;
     // Reusing a raw asset must never strip redactions or expose covered content.
     if (
       items.some((item) => item.annotations.length || (item.layout && item.layout.id !== "single"))
@@ -119,10 +140,16 @@ export class SetController {
       });
       return;
     }
-    await app.batch.ready();
+    if (batch) await app.batch.ready();
     const saved =
       !this.state.get().loaded && app.db ? await app.db.settings.get(KEY).catch(() => true) : false;
-    if (app.batch.batch !== batch || app.disposed) return;
+    if (
+      app.disposed ||
+      app.ui.get().mode !== "screenshot" ||
+      app.batch.batch !== batch ||
+      (!batch && app.scene !== scene)
+    )
+      return;
     if (items.some(({ content }) => !content.assetId || !app.library.has(content.assetId))) {
       app.toast({
         kind: "error",
@@ -139,26 +166,64 @@ export class SetController {
             s.assetId || !sampleCopy("headline", s.headline) || !sampleCopy("subhead", s.subhead),
         )) &&
       !window.confirm(
-        "Replace your existing App Store slides and text with this batch? Your screenshot batch stays intact.",
+        batch
+          ? "Replace your existing App Store slides and text with this batch? Your screenshot batch stays intact."
+          : "Replace your App Store set with five slides using this screenshot and style? Your original design stays intact.",
       )
     )
       return;
 
     const fresh = createSet(Math.max(5, items.length));
-    items.forEach(({ content }, i) => {
-      fresh.slides[i]!.assetId = content.assetId;
-      if (content.crop) fresh.slides[i]!.crop = content.crop;
+    fresh.slides.forEach((slide, i) => {
+      const item = items[batch ? i : 0];
+      if (!item) return;
+      slide.assetId = item.content.assetId;
+      if (item.content.crop) slide.crop = item.content.crop;
     });
+    let template: Scene | undefined;
+    if (!batch) {
+      // Carry only the shared appearance. App Store layout owns sizing and placement.
+      template = { ...createSetTemplate(), background: scene.background, card: scene.card };
+      fresh.styleId = undefined;
+      fresh.flow = false;
+      const caption = scene.caption?.enabled ? scene.caption : null;
+      if (caption) {
+        fresh.slides[0]!.headline = caption.headline;
+        fresh.slides[0]!.subhead = caption.subhead;
+        fresh.text.font = caption.font;
+        fresh.text.align = caption.align;
+      }
+      const palette = app.library.get(scene.content.assetId!)?.palette ?? null;
+      const tone = fillTone(scene.background.fill, palette, app.resolver);
+      const ink =
+        caption && caption.color !== "auto" ? caption.color : isDark(tone) ? "#ffffff" : "#2a1f1a";
+      fresh.text.color = fresh.text.subColor = ink;
+    }
     this.state.set({ loaded: true });
-    for (const toast of app.ui.get().toasts) app.dismissToast(toast.id);
+    for (const toast of ui.toasts) app.dismissToast(toast.id);
     app.setMode("appstore");
-    this.metrics = new SetMetrics("appstore");
-    this.commit({ ...this.set, slides: fresh.slides }, 0);
+    if (template) app.store.reset(template);
+    this.metrics = new SetMetrics("appstore", batch ? "batch" : "single");
+    this.commit(batch ? { ...this.set, slides: fresh.slides } : fresh, 0);
     this.metrics.record(
       "started",
       fresh.slides.map((s) => s.assetId),
     );
     this.review();
+  }
+
+  /** Only fixed App Store presets participate in size changes. */
+  dimension(set = this.set): string {
+    const { width, height } = setCanvasSize(set);
+    return `${width}x${height}`;
+  }
+
+  pickSize(id: string): void {
+    this.update({ sizePresetId: id });
+    const tablet = id.includes("ipad");
+    const frame = this.app.scene.card.frame.id;
+    if (tablet && frame === "phone") this.app.set(["card", "frame", "id"], "tablet");
+    if (!tablet && frame === "tablet") this.app.set(["card", "frame", "id"], "phone");
   }
 
   review(): void {
@@ -210,7 +275,15 @@ export class SetController {
   }
 
   update(patch: Partial<AppStoreSet>): void {
-    this.commit({ ...this.set, ...patch });
+    const next = { ...this.set, ...patch };
+    if (this.dimension(next) !== this.dimension() && !this.state.get().packing)
+      this.metrics.changeSize(
+        this.dimension(next),
+        this.set.slides.map((s) =>
+          s.assetId && this.app.library.has(s.assetId) ? s.assetId : null,
+        ),
+      );
+    this.commit(next);
   }
 
   updateText(patch: Partial<AppStoreSet["text"]>): void {
@@ -268,8 +341,9 @@ export class SetController {
     try {
       const img = await importImage(blob);
       this.app.adoptImportedAsset(img);
-      if (!this.set.slides.some((s) => s.assetId)) this.metrics = new SetMetrics("appstore");
-      this.updateSlide(i, { assetId: img.id });
+      if (!this.set.slides.some((s) => s.assetId))
+        this.metrics = new SetMetrics("appstore", "direct");
+      this.updateSlide(i, { assetId: img.id, crop: undefined });
       this.metrics.record(
         "started",
         this.set.slides.map((s) => s.assetId),
@@ -448,6 +522,7 @@ export class SetController {
         "exported",
         indices.filter((i) => !empty.has(i)).map((i) => set.slides[i]!.assetId),
         "zip",
+        { size: this.dimension(set), skipped: set.slides.length - total },
       );
       const skipped = set.slides.length - total;
       this.app.toast({

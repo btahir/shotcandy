@@ -35,14 +35,6 @@ export const SetTray = memo(function SetTray({ bare = false }: { bare?: boolean 
   const size = setCanvasSize(set);
   const phones = APPSTORE_SIZES.filter((p) => p.id.includes("iphone"));
   const tablets = APPSTORE_SIZES.filter((p) => p.id.includes("ipad"));
-  const pick = (id: string) => {
-    const tablet = id.includes("ipad");
-    app.sets.update({ sizePresetId: id });
-    // Match the device frame to the size family.
-    const f = app.scene.card.frame.id;
-    if (tablet && f === "phone") app.set(["card", "frame", "id"], "tablet");
-    if (!tablet && f === "tablet") app.set(["card", "frame", "id"], "phone");
-  };
   const body = (
     <>
       <div className="size-grid" role="radiogroup" aria-label="App Store size">
@@ -56,7 +48,7 @@ export const SetTray = memo(function SetTray({ bare = false }: { bare?: boolean 
               role="radio"
               aria-checked={on}
               className={`size-opt${on ? " on" : ""}`}
-              onClick={() => pick(p.id)}
+              onClick={() => app.sets.pickSize(p.id)}
             >
               <Icon name={p.id.includes("ipad") ? "frameTablet" : "framePhone"} size="sm" />
               <b>{p.label.replace('"', "″")}</b>

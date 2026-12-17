@@ -180,7 +180,9 @@ const d: ToolPageData = {
           <Link href="/app-store-screenshots/">App Store screenshot generator</Link> opens with your
           screenshots and crops. Review the pixel size, edit or remove the sample text, and export
           the filled slides as a ZIP. Switch back to Screenshot to keep editing your original batch.
-          For annotated or multi-screen designs, export the finished images first.
+          For annotated or multi-screen designs, export the finished images first. Starting with one
+          image? Open the <Link href="/screenshot-beautifier/">screenshot beautifier</Link> and
+          choose <b>Make 5 App Store slides</b> to reuse your style and replace images as you go.
         </p>
       ),
     },

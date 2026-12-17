@@ -40,6 +40,7 @@ import {
   getDestination,
   ratioOk,
 } from "./export-plan";
+import { SceneThumb } from "./SceneThumb";
 import { ModeSwitch } from "./ModeSwitch";
 import { ACCEPT_ATTRIBUTE, ACCEPT_IMAGES, APPSTORE_SIZES, setCanvasSize } from "@/engine";
 import { useStore } from "@/lib/store";
@@ -379,8 +380,10 @@ export function SetExportPanel({
     app.sets.metrics.record(
       "reviewed",
       set.slides.map((s) => (s.assetId && app.library.has(s.assetId) ? s.assetId : null)),
+      undefined,
+      { size: app.sets.dimension(set), skipped: set.slides.length - count },
     );
-  }, [app, set, assetsVersion]);
+  }, [app, set, assetsVersion, count]);
   return (
     <div className="export-panel set-review" data-testid="set-export">
       <div className="export-head">
@@ -395,6 +398,23 @@ export function SetExportPanel({
           Edit slides
         </button>
       </div>
+      <label className="review-size">
+        Export size
+        <select
+          value={set.sizePresetId}
+          disabled={!!packing}
+          onChange={(e) => app.sets.pickSize(e.target.value)}
+        >
+          {APPSTORE_SIZES.map((p) => {
+            const dims = setCanvasSize({ ...set, sizePresetId: p.id });
+            return (
+              <option key={p.id} value={p.id}>
+                {p.label} · {dims.width} × {dims.height}
+              </option>
+            );
+          })}
+        </select>
+      </label>
       <div className="sub">Format</div>
       <Segmented
         label="Format"
@@ -441,10 +461,26 @@ export function SetExportPanel({
           const missing = empty.includes(i);
           return (
             <div key={slide.id} className="review-row" data-testid="review-row">
-              <b>
-                Slide {i + 1} ·{" "}
-                {missing ? (includeEmpty ? "Export placeholder" : "Skipped") : "Will export"}
-              </b>
+              <div className="review-shot">
+                {!missing && (
+                  <span>
+                    <SceneThumb scene={app.sets.slideScene(i)} target={56} />
+                  </span>
+                )}
+                <b>
+                  Slide {i + 1} ·{" "}
+                  {missing ? (includeEmpty ? "Export placeholder" : "Skipped") : "Will export"}
+                </b>
+                <button
+                  type="button"
+                  className="link"
+                  disabled={!!packing}
+                  aria-label={`${missing ? "Add" : "Replace"} screenshot for slide ${i + 1}`}
+                  onClick={() => openFilePicker((f) => void app.sets.setSlideImage(i, f))}
+                >
+                  {missing ? "Add image" : "Replace"}
+                </button>
+              </div>
               {(["headline", "subhead"] as const).map((field) => {
                 const label = field === "headline" ? "Headline" : "Subhead";
                 const sample = sampleCopy(field, slide[field]);

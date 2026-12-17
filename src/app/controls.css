@@ -686,6 +686,44 @@
     max-height: calc(100dvh - 132px);
     overflow-y: auto;
   }
+  .review-size,
+  .review-shot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .review-size {
+    margin-top: 10px;
+  }
+  .review-size select {
+    background: var(--sc-surface);
+    color: inherit;
+    border: 1px solid var(--sc-line);
+    border-radius: 8px;
+    padding: 8px;
+    max-width: 74%;
+    font: inherit;
+  }
+  .review-shot span {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 40px;
+    height: 56px;
+    overflow: hidden;
+  }
+  .review-shot canvas {
+    max-width: 40px;
+    max-height: 56px;
+  }
+  .review-shot b {
+    flex: 1;
+  }
+  .review-shot .link {
+    min-height: 36px;
+  }
   .review-summary {
     display: flex;
     align-items: center;
@@ -697,7 +735,7 @@
     min-height: 32px;
   }
   .review-list {
-    max-height: clamp(155px, 100dvh - 460px, 440px);
+    max-height: clamp(155px, 100dvh - 510px, 440px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0 3px;

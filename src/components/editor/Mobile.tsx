@@ -319,7 +319,7 @@ function MobileSheet() {
         }}
       />
       <div className="m-body" role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
-        {batch && tab !== "draw" && <BatchScope />}
+        {(batch ? tab !== "draw" : tab === "styles") && <BatchScope />}
         {/* Screens head the Layout tab (they belong to the image on stage, even under All). */}
         {tab === "layout" && mode === "screenshot" && <ScreensTray bare />}
         {tab === "code" && <CodeTray bare />}

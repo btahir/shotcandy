@@ -29,7 +29,7 @@ async function start(page: Page, n = 3) {
       },
     });
   });
-  await page.goto("/batch-screenshot-editor/");
+  await page.goto(n === 1 ? "/screenshot-beautifier/" : "/batch-screenshot-editor/");
   const [picker] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.getByTestId("drop-inline").getByRole("button").click(),
@@ -39,7 +39,8 @@ async function start(page: Page, n = 3) {
   await page.waitForFunction(
     () => (window as unknown as TestWindow).__shotcandy?.app.ui.get().dbReady,
   );
-  await expect.poll(async () => (await info(page)).names.length).toBe(n);
+  if (n === 1) await expect(page.getByTestId("single-to-set")).toBeVisible();
+  else await expect.poll(async () => (await info(page)).names.length).toBe(n);
 }
 
 async function zip(download: Download) {
@@ -101,9 +102,9 @@ for (const width of [1360, 390]) {
     }
     expect(await events(page)).toEqual([
       ["set-started", { mode: "batch", count: 3 }],
-      ["set-started", { mode: "appstore", count: 3 }],
-      ["set-reviewed", { mode: "appstore", count: 3 }],
-      ["set-exported", { mode: "appstore", count: 3, target: "zip" }],
+      ["set-started", { mode: "appstore", source: "batch", count: 3 }],
+      ["set-reviewed", { mode: "appstore", source: "batch", count: 3, skipped: 2 }],
+      ["set-exported", { mode: "appstore", source: "batch", count: 3, skipped: 2, target: "zip" }],
     ]);
     await open(page);
     await expect
@@ -226,4 +227,89 @@ test("empty and failed ZIPs never count as exports", async ({ page }) => {
   expect((await events(page)).some(([name]) => name === "set-exported")).toBeFalsy();
   await page.getByTestId("export").click();
   await expect(page.getByTestId("export-zip")).toBeEnabled();
+});
+
+for (const width of [1360, 390]) {
+  test(`single design to five editable slides at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await start(page, 1);
+    const before = await page.evaluate(() => {
+      const app = (window as unknown as TestWindow).__shotcandy.app;
+      app.store.update((s) => ({
+        ...s,
+        content: { ...s.content, crop: { x: 0, y: 0, width: 0.75, height: 1 } },
+        background: { ...s.background, fill: { kind: "solid", color: "#203040" } },
+      }));
+      return app.scene;
+    });
+    await page.getByTestId("single-to-set").click();
+    await expect(page.getByTestId("set-export")).toContainText("5 filled · 0 skipped");
+    const design = () =>
+      page.evaluate(() => {
+        const app = (window as unknown as TestWindow).__shotcandy.app;
+        return { scene: app.scene, slides: app.sets.set.slides };
+      });
+    const seeded = await design();
+    expect(seeded.scene.background).toEqual(before.background);
+    expect(seeded.scene.card).toEqual(before.card);
+    for (const slide of seeded.slides)
+      expect(slide).toMatchObject({
+        assetId: seeded.slides[0]!.assetId,
+        crop: { x: 0, y: 0, width: 0.75, height: 1 },
+      });
+    const [picker] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.getByRole("button", { name: "Replace screenshot for slide 2" }).click(),
+    ]);
+    await picker.setFiles(file(2));
+    await expect
+      .poll(async () => (await design()).slides[1]!.assetId)
+      .not.toBe(seeded.slides[0]!.assetId);
+    expect((await design()).slides[1]!.crop).toBeUndefined();
+    await page.getByLabel("Slide 1 headline").fill("Custom launch");
+    await page.getByRole("combobox", { name: "Export size" }).selectOption("appstore-iphone-55");
+    await expect(page.getByTestId("set-export-count")).toHaveText("5 × 1242 × 2208");
+    const [dl] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("export-zip").click(),
+    ]);
+    const files = unzipSync(readFileSync(await dl.path()));
+    expect(Object.keys(files)).toHaveLength(5);
+    for (const bytes of Object.values(files)) {
+      const png = PNG.sync.read(Buffer.from(bytes));
+      expect([png.width, png.height, png.colorType]).toEqual([1242, 2208, 2]);
+    }
+    const data = { mode: "appstore", source: "single", count: 5 };
+    expect(await events(page)).toEqual([
+      ["set-started", data],
+      ["set-reviewed", { ...data, skipped: 0 }],
+      ["set-size-skipped", data],
+      ["set-reviewed-after-skip", { ...data, skipped: 0 }],
+      ["set-exported", { ...data, target: "zip", skipped: 0 }],
+      ["set-exported-after-skip", { ...data, target: "zip", skipped: 0 }],
+    ]);
+    if (width > 768) {
+      await page.getByRole("tab", { name: "Screenshot", exact: true }).click();
+      expect((await design()).scene).toEqual(before);
+      page.once("dialog", (d) => d.dismiss());
+      await page.getByTestId("single-to-set").click();
+      await expect(page.getByTestId("single-to-set")).toBeVisible();
+      expect((await design()).slides[0]!.headline).toBe("Custom launch");
+    }
+  });
+}
+
+test("a single redacted design cannot expose the raw image", async ({ page }) => {
+  await start(page, 1);
+  await page.evaluate(() => {
+    const app = (window as unknown as TestWindow).__shotcandy.app;
+    app.addAnnotation("redact");
+    app.store.select(null);
+    app.ui.set({ tool: "select" });
+  });
+  await page.getByTestId("single-to-set").click();
+  await expect(
+    page.getByTestId("toast").filter({ hasText: "Keep your edits visible" }),
+  ).toBeVisible();
+  expect(await events(page)).toEqual([]);
 });

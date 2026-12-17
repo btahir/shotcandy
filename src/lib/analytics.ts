@@ -1,7 +1,7 @@
 /**
  * Umami custom events. The script only loads on the live domain
  * (see SiteAnalytics), so on localhost and previews this is a no-op.
- * Events carry formats and counts only: never file names or image data.
+ * Events carry bounded workflow metadata only: never file names or image data.
  */
 type Umami = { track: (name: string, data?: Record<string, string | number>) => void };
 
@@ -65,17 +65,47 @@ const demos = new Set([
 export class SetMetrics {
   private seen = new Set<string>();
 
-  constructor(private readonly mode: "batch" | "appstore") {}
+  private reviewedSize?: string;
+  private exportedSizes = new Set<string>();
+
+  constructor(
+    private readonly mode: "batch" | "appstore",
+    private readonly source?: "single" | "batch" | "direct" | "restored",
+  ) {}
+
+  /** A skip is leaving a reviewed size before a set ZIP for it succeeded. */
+  changeSize(next: string, assets: (string | null)[]) {
+    const prior = this.reviewedSize;
+    if (!prior || next === prior) return;
+    this.reviewedSize = undefined;
+    if (!this.exportedSizes.has(prior)) this.record("size-skipped", assets);
+  }
 
   record(
-    stage: "started" | "reviewed" | "exported" | "share-requested",
+    stage: "started" | "reviewed" | "exported" | "share-requested" | "size-skipped",
     assets: (string | null)[],
     target?: "share" | "zip" | "folder",
+    review?: { size: string; skipped: number },
   ) {
     const ids = assets.filter(Boolean);
     if (!ids.length || ids.some((id) => id && demos.has(id))) return;
-    if (stage !== "share-requested" && this.seen.has(stage)) return;
-    this.seen.add(stage);
-    track(`set-${stage}`, { mode: this.mode, count: ids.length, ...(target ? { target } : {}) });
+    const size = review?.size;
+    if (size && stage === "reviewed") this.reviewedSize = size;
+    if (size && stage === "exported") this.exportedSizes.add(size);
+    const data = {
+      mode: this.mode,
+      count: ids.length,
+      ...(this.source ? { source: this.source } : {}),
+      ...(target ? { target } : {}),
+      ...(review ? { skipped: review.skipped } : {}),
+    };
+    const once = (event: string) => {
+      if (event !== "share-requested" && this.seen.has(event)) return;
+      this.seen.add(event);
+      track(`set-${event}`, data);
+    };
+    once(stage);
+    if (this.seen.has("size-skipped") && (stage === "reviewed" || stage === "exported"))
+      once(`${stage}-after-skip`);
   }
 }

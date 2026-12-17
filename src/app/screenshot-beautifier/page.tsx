@@ -104,6 +104,19 @@ const d: ToolPageData = {
   },
   sections: [
     {
+      title: "Make five App Store slides from one screenshot",
+      body: (
+        <p>
+          Choose <b>Make 5 App Store slides</b> in the editor (under Styles on mobile). All five
+          slides start with your screenshot, crop, background and frame. Replace individual images,
+          edit the sample text and choose an iPhone or iPad size before exporting the ZIP. Your
+          original stays in Screenshot mode. For annotations or multiple screens, export the
+          finished image first and use it in the{" "}
+          <Link href="/app-store-screenshots/">App Store editor</Link>.
+        </p>
+      ),
+    },
+    {
       title: "How to add a background to a screenshot",
       body: (
         <>
