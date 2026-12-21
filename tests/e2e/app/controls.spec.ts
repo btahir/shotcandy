@@ -57,6 +57,45 @@ test("export defaults to Auto 1× (native pixels) and says how big the file is",
   expect(plan.scale).toBe(1);
 });
 
+test("a large Original export keeps its warning text inside the badge", async ({ page }) => {
+  await open(page);
+  await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 2048;
+    canvas.height = 1024;
+    const context = canvas.getContext("2d")!;
+    const image = context.createImageData(canvas.width, canvas.height);
+    let seed = 218;
+    for (let offset = 0; offset < image.data.length; offset += 4) {
+      for (let channel = 0; channel < 3; channel++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        image.data[offset + channel] = seed >>> 24;
+      }
+      image.data[offset + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    const png = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((blob) => resolve(blob!), "image/png"),
+    );
+    await (window as unknown as W).__shotcandy.app.loadBlob(png);
+  });
+  await page.getByTestId("export-options").click();
+  const warning = page.getByText("Over 5 MB: pick X or LinkedIn to fit", { exact: true });
+  await expect(warning).toBeVisible({ timeout: 20_000 });
+  const { textFits, hasToggleKnob } = await warning.evaluate((node) => {
+    const badge = node.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const text = range.getBoundingClientRect();
+    return {
+      textFits: text.top >= badge.top - 1 && text.bottom <= badge.bottom + 1,
+      hasToggleKnob: getComputedStyle(node, "::after").content !== "none",
+    };
+  });
+  expect(textFits).toBe(true);
+  expect(hasToggleKnob).toBe(false);
+});
+
 test("destinations pick size and format, with limit badges", async ({ page }) => {
   await open(page);
   await loadSample(page);
