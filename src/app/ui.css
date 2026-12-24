@@ -2277,6 +2277,19 @@
     transition: transform var(--sc-dur-fast) var(--sc-ease-pop);
     flex: none;
   }
+  @media (pointer: coarse) {
+    .chip,
+    .sample {
+      position: relative;
+    }
+    /* Same look, taller thumb target. */
+    .chip::after,
+    .sample::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
   .sample:hover {
     transform: translateY(-2px) rotate(-2deg);
   }

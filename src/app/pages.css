@@ -730,6 +730,22 @@
       flex-direction: column;
       gap: 24px;
     }
+    .footer .cols a:not(.brand) {
+      margin-bottom: 0;
+      padding: 12px 0;
+    }
+    .footer .theme-row button {
+      min-height: 44px;
+    }
+    .faq details {
+      padding: 0 4px;
+    }
+    .faq summary {
+      min-height: 60px;
+    }
+    .faq details[open] {
+      padding-bottom: 18px;
+    }
     .cta-band {
       flex-direction: column;
       align-items: flex-start;
